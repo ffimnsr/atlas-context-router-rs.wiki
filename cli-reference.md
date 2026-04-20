@@ -1,0 +1,489 @@
+# CLI Reference
+
+This page list command surface, main flags, common examples.
+
+Global flags:
+
+- `--repo <REPO>`: repo root override
+- `--db <DB>`: DB path override
+- `-v`, `--verbose`: diagnostic logs
+- `--json`: machine-readable output where supported
+
+Top-level help:
+
+```bash
+atlas --help
+```
+
+## Core Build and Status
+
+### `atlas init`
+
+Initialize `.atlas/`, DB, default config.
+
+```bash
+atlas init
+```
+
+### `atlas build`
+
+Full graph rebuild from tracked files.
+
+Flags:
+
+- `--fail-fast`: stop on first parse error
+
+Examples:
+
+```bash
+atlas build
+atlas build --fail-fast
+```
+
+### `atlas update`
+
+Incremental graph update from git diff or explicit files.
+
+Flags:
+
+- `--base <REF>`
+- `--staged`
+- `--working-tree`
+- `--files <FILES>...`
+- `--fail-fast`
+
+Examples:
+
+```bash
+atlas update
+atlas update --base origin/main
+atlas update --staged
+atlas update --working-tree
+atlas update --files src/lib.rs src/main.rs
+```
+
+### `atlas status`
+
+Graph stats plus changed-file status.
+
+Flags:
+
+- `--base <REF>`
+- `--staged`
+
+Examples:
+
+```bash
+atlas status
+atlas status --base origin/main
+atlas --json status
+```
+
+### `atlas detect-changes`
+
+List changed files from working tree, staged set, or base ref.
+
+Flags:
+
+- `--base <REF>`
+- `--staged`
+
+Examples:
+
+```bash
+atlas detect-changes
+atlas detect-changes --base origin/main
+atlas detect-changes --staged
+atlas --json detect-changes --base origin/main
+```
+
+## Search and Query
+
+### `atlas query <TEXT>`
+
+Keyword search over graph.
+
+Flags:
+
+- `--kind <KIND>`
+- `--language <LANG>`
+- `--subpath <PATH>`
+- `--limit <N>` default `20`
+- `--expand`
+- `--expand-hops <N>` default `1`
+- `--hybrid`
+
+Examples:
+
+```bash
+atlas query "AuthService"
+atlas query "login" --kind function --language rust
+atlas query "router" --subpath packages/atlas-cli --expand --expand-hops 2
+atlas query "rank fusion" --hybrid
+```
+
+`--hybrid` need embedding backend config. See [setup-and-installation](setup-and-installation).
+
+### `atlas explain-query <TEXT>`
+
+Show match details and timing for query behavior.
+
+Flags:
+
+- `--kind <KIND>`
+- `--language <LANG>`
+- `--subpath <PATH>`
+- `--limit <N>` default `20`
+
+Example:
+
+```bash
+atlas explain-query "handle_request" --language rust
+```
+
+## Change Review and Impact
+
+### `atlas impact`
+
+Compute blast radius from changed files.
+
+Flags:
+
+- `--base <REF>`
+- `--files <FILES>...`
+- `--max-depth <N>` default `5`
+- `--max-nodes <N>` default `200`
+
+Examples:
+
+```bash
+atlas impact --base origin/main
+atlas impact --files packages/atlas-cli/src/commands.rs
+```
+
+### `atlas review-context`
+
+Build review bundle for changed files.
+
+Flags:
+
+- `--base <REF>`
+- `--files <FILES>...`
+- `--max-depth <N>` default `3`
+- `--max-nodes <N>` default `200`
+
+Examples:
+
+```bash
+atlas review-context --base origin/main
+atlas review-context --files packages/atlas-cli/src/install.rs
+```
+
+### `atlas explain-change`
+
+Deterministic change summary with risk/test/boundary signals.
+
+Flags:
+
+- `--base <REF>`
+- `--staged`
+- `--files <FILES>...`
+- `--max-depth <N>` default `5`
+- `--max-nodes <N>` default `200`
+
+Examples:
+
+```bash
+atlas explain-change --base origin/main
+atlas explain-change --staged
+atlas explain-change --files packages/atlas-cli/src/commands.rs
+```
+
+## Context Engine
+
+### `atlas context [TARGET]`
+
+Build bounded context around symbol, file, or change-set.
+
+Accepted target forms:
+
+- symbol name
+- qualified name
+- free-text query
+- file path via `--file`
+- changed file list via `--files`
+
+Flags:
+
+- `--file <FILE>`
+- `--files <FILES>...`
+- `--intent <INTENT>`
+- `--max-nodes <N>`
+- `--max-edges <N>`
+- `--max-files <N>`
+- `--depth <N>`
+- `--code-spans`
+- `--tests`
+- `--imports`
+- `--neighbors`
+
+Supported `--intent` values:
+
+- `symbol`
+- `file`
+- `review`
+- `impact`
+- `usage_lookup`
+- `refactor_safety`
+- `dead_code_check`
+- `rename_preview`
+- `dependency_removal`
+
+Examples:
+
+```bash
+atlas context "AuthService"
+atlas context "who calls handle_request"
+atlas context --file src/auth.rs
+atlas context --files src/auth.rs src/session.rs --intent review
+atlas --json context "AuthService"
+```
+
+More: [context-engine](context-engine)
+
+## Analysis
+
+### `atlas analyze remove <SYMBOL>`
+
+Removal blast radius for fully-qualified symbol.
+
+Flags:
+
+- `--max-depth <N>` default `3`
+- `--max-nodes <N>` default `200`
+
+Example:
+
+```bash
+atlas analyze remove src/lib.rs::fn::helper
+```
+
+### `atlas analyze dead-code`
+
+Dead-code candidate list.
+
+Flags:
+
+- `--allowlist <QN>...`
+- `--subpath <PATH>`
+- `--limit <N>` default `100`
+
+Example:
+
+```bash
+atlas analyze dead-code --subpath packages/atlas-cli
+```
+
+### `atlas analyze safety <SYMBOL>`
+
+Refactor safety score for symbol.
+
+```bash
+atlas analyze safety src/lib.rs::fn::helper
+```
+
+### `atlas analyze dependency <SYMBOL>`
+
+Check whether symbol/import dependency can be removed.
+
+```bash
+atlas analyze dependency src/lib.rs::fn::helper
+```
+
+## Refactoring
+
+### `atlas refactor rename`
+
+Rename symbol across reference sites.
+
+Flags:
+
+- `--symbol <QN>`
+- `--to <NEW_NAME>`
+- `--dry-run`
+
+Example:
+
+```bash
+atlas refactor rename --symbol src/lib.rs::fn::helper --to helper_renamed --dry-run
+```
+
+### `atlas refactor remove-dead <SYMBOL>`
+
+Remove dead-code symbol.
+
+Flags:
+
+- `--dry-run`
+
+Example:
+
+```bash
+atlas refactor remove-dead src/lib.rs::fn::helper --dry-run
+```
+
+### `atlas refactor clean-imports <FILE>`
+
+Remove unused imports from file.
+
+Flags:
+
+- `--dry-run`
+
+Example:
+
+```bash
+atlas refactor clean-imports src/lib.rs --dry-run
+```
+
+## Flows
+
+Flows are named ordered sequences over existing graph nodes.
+
+Subcommands:
+
+- `atlas flows list`
+- `atlas flows create <NAME> [--kind <KIND>] [--description <TEXT>]`
+- `atlas flows delete <NAME>`
+- `atlas flows members <NAME>`
+- `atlas flows add-member <FLOW> <NODE_QN> [--position <N>] [--role <ROLE>]`
+- `atlas flows remove-member <FLOW> <NODE_QN>`
+- `atlas flows for-node <NODE_QN>`
+
+Examples:
+
+```bash
+atlas flows create request-path --kind http --description "request to storage"
+atlas flows add-member request-path src/main.rs::fn::handle --position 0 --role entry
+atlas flows members request-path
+```
+
+## Communities
+
+Communities are unordered graph clusters / partitions.
+
+Subcommands:
+
+- `atlas communities list`
+- `atlas communities create <NAME> [--algorithm <ALGO>] [--level <N>] [--parent <ID>]`
+- `atlas communities delete <NAME>`
+- `atlas communities nodes <NAME>`
+- `atlas communities add-node <COMMUNITY> <NODE_QN>`
+- `atlas communities remove-node <COMMUNITY> <NODE_QN>`
+- `atlas communities for-node <NODE_QN>`
+
+Examples:
+
+```bash
+atlas communities create auth --algorithm louvain --level 0
+atlas communities add-node auth src/auth.rs::fn::login
+atlas communities nodes auth
+```
+
+## MCP and Ops
+
+### `atlas serve`
+
+Run stdio JSON-RPC / MCP server.
+
+```bash
+atlas serve
+```
+
+### `atlas install`
+
+Install MCP config, hooks, instructions.
+
+Flags:
+
+- `--platform <all|copilot|claude|codex>` default `all`
+- `--dry-run`
+- `--no-hooks`
+- `--no-instructions`
+
+More: [setup-and-installation](setup-and-installation)
+
+### `atlas completions <SHELL>`
+
+Print shell completions.
+
+```bash
+atlas completions bash
+atlas completions zsh
+atlas completions fish
+atlas completions powershell
+```
+
+### `atlas doctor`
+
+Health check for repo/config/DB.
+
+### `atlas db-check`
+
+Integrity check for DB plus orphan/dangling checks.
+
+### `atlas debug-graph`
+
+Debug graph structure.
+
+Flag:
+
+- `--limit <N>` default `20`
+
+## JSON Output Contract
+
+Many CLI commands support `--json`. Envelope shape:
+
+```json
+{
+  "schema_version": "atlas_cli.v1",
+  "command": "status",
+  "data": { "...": "command-specific payload" }
+}
+```
+
+Example commands:
+
+```bash
+atlas --json status
+atlas --json detect-changes --base origin/main
+atlas --json context "AuthService"
+atlas --json install --platform claude
+```
+
+## Common Workflows
+
+Fresh repo:
+
+```bash
+atlas init
+atlas build
+atlas status
+```
+
+Review branch:
+
+```bash
+atlas update --base origin/main
+atlas detect-changes --base origin/main
+atlas review-context --base origin/main
+atlas explain-change --base origin/main
+```
+
+Search then inspect:
+
+```bash
+atlas query "router" --expand
+atlas context "who calls handle_request"
+atlas explain-query "handle_request"
+```
