@@ -14,7 +14,7 @@ Goal: give agents graph-aware context before file-scanning.
 
 - GitHub Copilot: `.vscode/mcp.json`
 - Claude Code: `.mcp.json`
-- Codex CLI: `~/.codex/config.toml`
+- Codex CLI: `.codex/config.toml`
 
 Setup details: [setup-and-installation](setup-and-installation)
 
@@ -32,6 +32,15 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `get_minimal_context` | compact change review bundle |
 | `explain_change` | advanced deterministic impact analysis |
 | `get_context` | general context engine for symbol/file/review/impact |
+| `get_session_status` | current session identity and resume availability |
+| `resume_session` | fetch and optionally consume resume snapshot |
+| `search_saved_context` | search saved artifacts with BM25 + trigram fallback |
+| `save_context_artifact` | persist large outputs for later retrieval |
+| `get_context_stats` | session and content-store stats |
+| `purge_saved_context` | remove saved artifacts by session or age |
+| `symbol_neighbors` | immediate callers, callees, tests, and nearby nodes |
+| `cross_file_links` | files linked to a file by shared symbol references |
+| `concept_clusters` | related file groups around seed files |
 
 ## Output Format
 
@@ -245,6 +254,160 @@ Use when:
 
 - one tool should handle symbol/file/change context
 - agent want bounded result with ambiguity metadata
+
+### `get_session_status`
+
+Args:
+
+```json
+{
+  "session_id": "optional-session-id",
+  "output_format": "json|toon"
+}
+```
+
+Use when:
+
+- need current session id and event count
+- need to know whether resume snapshot already exists
+
+### `resume_session`
+
+Args:
+
+```json
+{
+  "session_id": "optional-session-id",
+  "mark_consumed": true,
+  "output_format": "json|toon"
+}
+```
+
+Use when:
+
+- agent restart need prior session summary
+- tool should consume snapshot after reading by default
+
+### `search_saved_context`
+
+Args:
+
+```json
+{
+  "query": "router bug",
+  "session_id": "optional-session-id",
+  "source_type": "review_context",
+  "limit": 10,
+  "output_format": "json|toon"
+}
+```
+
+Use when:
+
+- prior large outputs may contain needed detail
+- want retrieval over stored artifacts instead of rerunning expensive tools
+
+### `save_context_artifact`
+
+Args:
+
+```json
+{
+  "content": "large output payload",
+  "label": "review bundle",
+  "source_type": "review_context",
+  "session_id": "optional-session-id",
+  "content_type": "text/markdown",
+  "output_format": "json|toon"
+}
+```
+
+Use when:
+
+- output too large to keep inline in chat history
+- want stable source id for later retrieval/search
+
+### `get_context_stats`
+
+Args:
+
+```json
+{
+  "session_id": "optional-session-id",
+  "output_format": "json|toon"
+}
+```
+
+Return: event counts, saved-source counts, chunk counts, and DB paths.
+
+### `purge_saved_context`
+
+Args:
+
+```json
+{
+  "session_id": "optional-session-id",
+  "keep_days": 30,
+  "purge_bridge_files": false,
+  "output_format": "json|toon"
+}
+```
+
+Use when:
+
+- clean one session completely
+- apply age-based cleanup to stored artifacts
+
+### `symbol_neighbors`
+
+Args:
+
+```json
+{
+  "qname": "src/lib.rs::fn::my_func",
+  "limit": 10,
+  "output_format": "json|toon"
+}
+```
+
+Use when:
+
+- exact symbol qualified name already known
+- need local neighborhood faster than full traversal
+
+### `cross_file_links`
+
+Args:
+
+```json
+{
+  "file": "src/auth.rs",
+  "limit": 20,
+  "output_format": "json|toon"
+}
+```
+
+Use when:
+
+- need files that reference symbols defined in one file
+- want coupling view ordered by shared reference strength
+
+### `concept_clusters`
+
+Args:
+
+```json
+{
+  "files": ["src/auth.rs", "src/session.rs"],
+  "limit": 10,
+  "output_format": "json|toon"
+}
+```
+
+Use when:
+
+- need groups of related files around seed files
+- want coupling-based file clusters for review or refactor planning
 
 More: [context-engine](context-engine)
 

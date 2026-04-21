@@ -110,7 +110,7 @@ Server entry:
 
 ### Codex CLI
 
-Path: `~/.codex/config.toml`
+Path: `.codex/config.toml`
 
 Section appended:
 
@@ -147,10 +147,10 @@ Behavior:
 
 ## Instruction Injection
 
-`atlas install` also inject graph-first agent guidance into:
+`atlas install` also inject graph-first agent guidance into platform-relevant files:
 
-- `AGENTS.md`
-- `CLAUDE.md`
+- `AGENTS.md` for Copilot and Codex
+- `CLAUDE.md` for Claude Code
 
 Behavior:
 

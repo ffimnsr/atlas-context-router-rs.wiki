@@ -248,7 +248,17 @@ Use `atlas review-context` or MCP `get_review_context` when:
 - changed file set already known
 - review bundle needed directly
 
+Use MCP `get_minimal_context` when:
+
+- changed file set should be auto-detected from git
+- lower-token review bundle is enough
+
 Use `atlas explain-change` when:
 
 - need risk summary
 - need deterministic change classification and test gaps
+
+Use `atlas context` or MCP `get_context` when:
+
+- one tool should handle symbol, file, review, or impact intent
+- ambiguity and truncation metadata matter

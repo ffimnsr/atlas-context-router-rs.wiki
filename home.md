@@ -71,7 +71,7 @@ atlas serve
 - `.atlas/worldtree.db`
 - `.mcp.json` for Claude Code install
 - `.vscode/mcp.json` for GitHub Copilot install
-- `~/.codex/config.toml` Atlas entry for Codex install
+- `.codex/config.toml` Atlas entry for Codex install
 - `.git/hooks/*` for installed git hooks
 
 ## Quick Navigation By Goal
