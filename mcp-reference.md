@@ -24,6 +24,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 |------|---------|
 | `list_graph_stats` | node/edge counts and language breakdown |
 | `query_graph` | full-text graph search |
+| `batch_query_graph` | run up to 20 query_graph searches in one call |
 | `get_impact_radius` | changed-file impact traversal |
 | `get_review_context` | review bundle with neighbors and risk |
 | `detect_changes` | git diff file list with node counts |
