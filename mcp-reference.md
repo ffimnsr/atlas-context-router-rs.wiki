@@ -377,7 +377,13 @@ Args:
   "intent": "symbol|file|review|impact|usage_lookup|refactor_safety|dead_code_check|rename_preview|dependency_removal",
   "max_nodes": 100,
   "max_edges": 100,
+  "max_files": 20,
   "max_depth": 2,
+  "code_spans": false,
+  "tests": false,
+  "imports": true,
+  "neighbors": false,
+  "semantic": false,
   "output_format": "json|toon"
 }
 ```
@@ -387,10 +393,25 @@ Use when:
 - one tool should handle symbol/file/change context
 - agent want bounded result with ambiguity metadata
 
+#### Detail controls and token-use tradeoffs
+
+| Arg | Default | Token impact | When to enable |
+|-----|---------|-------------|----------------|
+| `max_files` | none | Reduces file list size. Large change-sets can produce dozens of files; cap to limit response size. | Any time the file section is large |
+| `max_nodes` | 100 | Hard cap on graph nodes returned. Lower values produce faster, smaller responses. | Token-constrained situations |
+| `max_edges` | 100 | Hard cap on graph edges. Reducing keeps call/import graph section compact. | When edge list dominates payload |
+| `max_depth` | 2 | Deeper traversal finds more transitive neighbours but expands the node set exponentially. | Refactor-safety and full-impact analysis |
+| `code_spans` | `false` | Adds `line_ranges` to each selected file entry. Useful for pinpointing exact edit coordinates but adds one range pair per file per node. Enable only when precise line numbers matter. | Targeted edits, patch generation |
+| `tests` | `false` | Includes test nodes and test-edge traversal. Roughly doubles node count for well-tested code. Enable when reviewing test coverage or debugging test failures. | Coverage reviews, test-targeted fixes |
+| `imports` | `true` | Import edges and importer/importee nodes. Disable to cut noise when only call edges matter (e.g. pure impact traversal). | Disable for tight call-graph slices |
+| `neighbors` | `false` | Adds containment-sibling nodes — other symbols declared in the same parent scope. Useful for understanding a type's full API surface. | Type-level refactoring, API review |
+| `semantic` | `false` | Before building context, runs graph-aware semantic search to resolve the best matching qualified name. Costs one extra search query but improves recall for approximate or short symbol names. | When symbol name is ambiguous or partial |
+
 Response metadata:
 
-- `atlas_context_files` lists file paths used to assess freshness
-- `atlas_freshness` appears when context touches files with pending graph-relevant edits
+- `atlas_context_files` — file paths used to assess freshness
+- `atlas_freshness` — appears when context touches files with pending graph-relevant edits
+- `atlas_detail_controls` — echoes every applied toggle and limit plus `omitted_sections` listing disabled sections; lets agents audit what was included
 
 ### `get_session_status`
 
