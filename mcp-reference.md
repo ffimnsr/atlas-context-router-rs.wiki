@@ -91,6 +91,14 @@ TOON notes:
 
 Atlas tools may attach compact top-level metadata fields outside `content`.
 
+Contract rules:
+
+- top-level metadata keys are reserved under `atlas_*`
+- metadata fields stay outside `content[0].text` so JSON and TOON body shape stay compact
+- `atlas_provenance` is emitted on every exported MCP tool response
+- tool-specific metadata is optional and should be ignored when absent
+- agents should treat mismatched `repo_root`, unexpected `db_path`, or stale warnings as trust downgrades, not as hard proof that payload is wrong
+
 Common fields:
 
 - `atlas_output_format`: actual rendered body format
@@ -112,6 +120,14 @@ Shape:
 ```
 
 Use it to decide whether result came from expected repo and index.
+
+Agent trust workflow:
+
+1. Compare `atlas_provenance.repo_root` with expected workspace root.
+2. Compare `atlas_provenance.db_path` with expected Atlas DB for that repo.
+3. If either mismatches, treat session as misconfigured and call `status` or `doctor` before trusting graph-backed results.
+4. If `atlas_freshness.stale` is `true`, treat result as potentially outdated until `build_or_update_graph` runs.
+5. If both provenance and freshness look clean, normal graph-backed trust rules apply.
 
 ### `atlas_change_source`
 
@@ -179,6 +195,13 @@ Interpretation:
 - `stale_result_files`: subset of result-related files that overlap pending changes
 - `warning`: compact human-readable summary for agent/UI display
 - `suggested_recovery`: deterministic next actions; first choice usually `build_or_update_graph`
+
+Session trust guidance:
+
+- clean `atlas_provenance` plus absent `atlas_freshness` means repo/db pairing looks consistent for current result
+- present `atlas_freshness` means repo and DB may match, but index may lag working tree edits
+- `status` is quickest confirmation when repo/db pairing looks wrong or build state is unclear
+- `doctor` is preferred when session may be pointed at wrong repo, wrong DB, broken schema, or missing retrieval index
 
 ## Tool Schemas
 
