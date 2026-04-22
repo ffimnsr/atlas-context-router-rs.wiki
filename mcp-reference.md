@@ -58,6 +58,14 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `concept_clusters` | related file groups around seed files |
 | `resolve_symbol` | resolve symbol name or QN to canonical qualified_name |
 
+## Search Tool Selection
+
+1. `query_graph`: use for symbol names, definitions, and graph-native relationships.
+2. `search_files`: use when filename, extension, or path pattern is known but content is not.
+3. `search_content`: use for literal or regex text such as error strings, comments, config keys, SQL fragments, and embedded constants. Set `rich_snippets=true` only when grouped before/match/after context is worth larger payload.
+4. `search_templates`: use when looking for template files by engine or extension.
+5. `search_text_assets`: use for SQL, config, env, and prompt files outside graph-symbol lookup.
+
 ## Output Format
 
 Every tool accept optional `output_format`.
