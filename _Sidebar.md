@@ -9,3 +9,9 @@
 - [Architecture and Data Model](architecture-and-data-model)
 - [Rules and Decisions](rules-and-decisions)
 - [Development and Contributing](development-and-contributing)
+
+### Agent Hooks
+
+- [Copilot Hooks](hooks-copilot)
+- [Claude Hooks](hooks-claude)
+- [Codex Hooks](hooks-codex)
