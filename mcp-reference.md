@@ -42,6 +42,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `symbol_neighbors` | immediate callers, callees, tests, and nearby nodes |
 | `cross_file_links` | files linked to a file by shared symbol references |
 | `concept_clusters` | related file groups around seed files |
+| `resolve_symbol` | resolve symbol name or QN to canonical qualified_name |
 
 ## Output Format
 
@@ -411,6 +412,90 @@ Use when:
 - want coupling-based file clusters for review or refactor planning
 
 More: [context-engine](context-engine)
+
+### `resolve_symbol`
+
+Resolve a symbol name or qualified name to its canonical `qualified_name`.
+
+Args:
+
+```json
+{
+  "name": "handle_request",
+  "kind": "fn",
+  "file": "src/",
+  "language": "rust",
+  "limit": 10,
+  "output_format": "json|toon"
+}
+```
+
+- `name` (required): symbol name, partial name, or full qualified name
+- `kind`: optional kind filter; accepts aliases (see table below)
+- `file`: optional file-path substring filter
+- `language`: optional language filter
+- `limit`: max matches returned (default 10)
+
+**QN fast-path**: if `name` contains `::`, the tool performs an exact
+qualified-name lookup (with alias normalisation) before falling back to
+full-text search.  Pass the result `qualified_name` to `symbol_neighbors`
+or `traverse_graph` for graph traversal.
+
+Use when:
+
+- converting a human-readable symbol name to its exact `qualified_name`
+- resolving a qualified name that may use a non-canonical kind token
+- agent cannot copy a qualified name from a prior `query_graph` result
+
+## Canonical Qualified-Name Tokens
+
+Every node in the graph has a `qualified_name` (QN) with the structure:
+
+```
+<file_path>::<kind_token>::<symbol_name>
+```
+
+Examples:
+
+| Language | QN example |
+|----------|-----------|
+| Rust (function) | `src/lib.rs::fn::my_func` |
+| Rust (method) | `src/lib.rs::method::MyStruct.my_method` |
+| Rust (test) | `src/lib.rs::test::tests::my_test` |
+| Rust (const) | `src/lib.rs::const::MY_CONST` |
+| Rust (struct) | `src/lib.rs::struct::MyStruct` |
+| Rust (enum) | `src/lib.rs::enum::MyEnum` |
+| Rust (trait) | `src/lib.rs::trait::MyTrait` |
+| Rust (module) | `src/lib.rs::module::my_mod` |
+| Go (function) | `internal/pkg/file.go::fn::MyFunc` |
+| Go (method) | `internal/pkg/file.go::method::T.Method` |
+| Go (struct) | `internal/pkg/file.go::struct::MyStruct` |
+| Go (interface) | `internal/pkg/file.go::interface::MyIface` |
+| Python (function) | `src/mod.py::fn::my_func` |
+| Python (class) | `src/mod.py::class::MyClass` |
+| Java (method) | `src/Cls.java::method::Cls.method` |
+
+### Kind-token aliases
+
+`resolve_symbol` and `resolve_target` accept these non-canonical aliases and
+normalise them before lookup:
+
+| User input | Canonical token |
+|-----------|----------------|
+| `function` | `fn` |
+| `func` | `fn` |
+| `meth` | `method` |
+| `constant` | `const` |
+
+All other tokens (e.g. `struct`, `enum`, `trait`, `module`, `test`,
+`import`, `class`, `interface`, `package`, `namespace`) are already canonical
+and do not need normalisation.
+
+**Wrong**: `src/lib.rs::function::foo`  →  **Correct**: `src/lib.rs::fn::foo`
+
+If a QN lookup fails even after alias normalisation, `resolve_symbol` returns
+`resolved: false` with close symbol suggestions from the full-text index.
+
 
 ## Response Envelope
 
