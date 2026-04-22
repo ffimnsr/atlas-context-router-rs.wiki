@@ -87,6 +87,99 @@ TOON notes:
 - round-trip validation required
 - fallback to JSON if TOON invalid, empty, or non-round-trippable
 
+## Response Metadata
+
+Atlas tools may attach compact top-level metadata fields outside `content`.
+
+Common fields:
+
+- `atlas_output_format`: actual rendered body format
+- `atlas_requested_output_format`: requested body format before fallback
+- `atlas_fallback_reason`: present only if TOON fallback to JSON happened
+- `atlas_provenance`: repo and index provenance for result trust
+
+### `atlas_provenance`
+
+Shape:
+
+```json
+{
+  "repo_root": "/repo/root",
+  "db_path": "/repo/root/.atlas/worldtree.db",
+  "indexed_file_count": 161,
+  "last_indexed_at": "2026-04-22 05:16:34"
+}
+```
+
+Use it to decide whether result came from expected repo and index.
+
+### `atlas_change_source`
+
+Present on change-set tools that resolve files from git diff or explicit input:
+
+- `detect_changes`
+- `get_impact_radius`
+- `get_review_context`
+
+Shape:
+
+```json
+{
+  "mode": "explicit_files|base_ref|staged|working_tree",
+  "resolved_files": ["src/service.rs"],
+  "deleted_files": [],
+  "base": "origin/main",
+  "staged": false,
+  "working_tree": false
+}
+```
+
+Notes:
+
+- `resolved_files` is final non-deleted file set used by tool
+- `deleted_files` keeps deleted paths from diff input for audit/debug
+- exactly one source mode should be active
+
+### `atlas_freshness`
+
+Present only when Atlas detects pending graph-relevant working-tree changes that overlap files referenced by current result.
+
+Current tools:
+
+- `query_graph`
+- `get_context`
+- `get_review_context`
+- `get_impact_radius`
+
+Shape:
+
+```json
+{
+  "stale": true,
+  "changed_files": ["src/service.rs", "src/api.rs"],
+  "stale_result_files": ["src/service.rs"],
+  "warning": "Graph-backed answer may be stale: pending graph-relevant changes affect src/service.rs.",
+  "suggested_recovery": [
+    "run build_or_update_graph to refresh the graph",
+    "run detect_changes to inspect pending graph-relevant files"
+  ]
+}
+```
+
+Emission rules:
+
+- no field when repo clean for graph-relevant files
+- no field when pending changes do not overlap files used by result
+- no field for non-code zero-node changes like `.gitignore` unless Atlas already has graph facts tied to that path
+- comparison uses working-tree changes only; warning means graph-backed answer may lag current edits
+
+Interpretation:
+
+- `changed_files`: all pending graph-relevant changed paths Atlas considered
+- `stale_result_files`: subset of result-related files that overlap pending changes
+- `warning`: compact human-readable summary for agent/UI display
+- `suggested_recovery`: deterministic next actions; first choice usually `build_or_update_graph`
+
 ## Tool Schemas
 
 ### `list_graph_stats`
@@ -121,6 +214,12 @@ Use when:
 - restrict by node kind or language
 - get compact ranked result list
 
+Response metadata:
+
+- `atlas_result_kind = "symbol_search"`
+- `atlas_query_mode` explains FTS / regex / semantic path
+- `atlas_freshness` appears when result symbols live in files with pending graph-relevant changes
+
 ### `get_impact_radius`
 
 Args:
@@ -128,6 +227,9 @@ Args:
 ```json
 {
   "files": ["src/lib.rs"],
+  "base": "origin/main",
+  "staged": false,
+  "working_tree": false,
   "max_depth": 5,
   "max_nodes": 200,
   "output_format": "json|toon"
@@ -139,6 +241,11 @@ Use when:
 - changed file set known
 - need impacted nodes/files quickly
 
+Response metadata:
+
+- `atlas_change_source` reports resolved file set and source mode
+- `atlas_freshness` appears when resolved files still have pending graph-relevant edits
+
 ### `get_review_context`
 
 Args:
@@ -146,6 +253,9 @@ Args:
 ```json
 {
   "files": ["src/lib.rs"],
+  "base": "origin/main",
+  "staged": false,
+  "working_tree": false,
   "max_depth": 3,
   "max_nodes": 200,
   "output_format": "json|toon"
@@ -153,6 +263,11 @@ Args:
 ```
 
 Return: changed symbols, impacted neighbors, critical edges, risk summary.
+
+Response metadata:
+
+- `atlas_change_source` reports resolved file set and source mode
+- `atlas_freshness` appears when review result overlaps pending graph-relevant edits
 
 ### `detect_changes`
 
@@ -162,6 +277,7 @@ Args:
 {
   "base": "origin/main",
   "staged": false,
+  "working_tree": false,
   "output_format": "json|toon"
 }
 ```
@@ -270,6 +386,11 @@ Use when:
 
 - one tool should handle symbol/file/change context
 - agent want bounded result with ambiguity metadata
+
+Response metadata:
+
+- `atlas_context_files` lists file paths used to assess freshness
+- `atlas_freshness` appears when context touches files with pending graph-relevant edits
 
 ### `get_session_status`
 
