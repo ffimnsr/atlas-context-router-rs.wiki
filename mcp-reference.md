@@ -25,6 +25,20 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `list_graph_stats` | node/edge counts and language breakdown |
 | `query_graph` | full-text graph search |
 | `batch_query_graph` | run up to 20 query_graph searches in one call |
+| `search_files` | file-path discovery by glob pattern outside graph lookup |
+| `search_content` | content search by literal string or regex outside graph lookup |
+| `search_templates` | template file discovery by engine kind or extension |
+| `search_text_assets` | SQL, config, env, and prompt file discovery |
+| `status` | compact graph health summary with machine-readable failure state |
+| `doctor` | full repo health checks: git, config, DB, build, and retrieval index |
+| `db_check` | SQLite integrity plus orphan-node and dangling-edge scan |
+| `debug_graph` | graph internals: node and edge breakdowns plus anomalies |
+| `explain_query` | explain how query_graph resolves and executes a request |
+| `resolve_symbol` | resolve symbol name or QN alias to canonical qualified_name |
+| `analyze_safety` | refactor-safety analysis with callers, fan-out, and test adjacency |
+| `analyze_remove` | removal-impact analysis with bounded evidence |
+| `analyze_dead_code` | dead-code candidate detection with certainty tiers and blockers |
+| `analyze_dependency` | dependency-removal validation for a symbol |
 | `get_impact_radius` | changed-file impact traversal |
 | `get_review_context` | review bundle with neighbors and risk |
 | `detect_changes` | git diff file list with node counts |
