@@ -1,12 +1,26 @@
 # MCP Reference
 
-Atlas expose stdio MCP server from:
+Atlas expose MCP through:
 
 ```bash
 atlas serve
 ```
 
-Transport style: JSON-RPC 2.0 / MCP over stdio.
+Transport style: JSON-RPC 2.0 / MCP over stdio at client edge.
+
+Linux singleton behavior:
+
+- `atlas serve` is still the client-facing stdio entrypoint used by Copilot, Claude, and Codex configs
+- broker attaches to one live backend daemon per canonical repo root plus DB path when available
+- broker starts daemon under lock when no healthy backend exists
+- backend listens on repo-local Unix socket under `.atlas/mcp/<instance-id>/mcp.sock`
+- stale pid/socket/metadata state is cleaned on next attach attempt before respawn
+
+Client config surface stays unchanged:
+
+- `type = "stdio"`
+- `command = "atlas"`
+- `args = ["--repo", ..., "--db", ..., "serve"]`
 
 Goal: give agents graph-aware context before file-scanning.
 
