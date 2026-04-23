@@ -6,6 +6,7 @@
 - [MCP Reference](mcp-reference)
 - [Context Engine](context-engine)
 - [Analysis and Refactoring](analysis-and-refactoring)
+- [Ranking and Trimming Primitives](ranking-and-trimming-primitives)
 - [Architecture and Data Model](architecture-and-data-model)
 - [Rules and Decisions](rules-and-decisions)
 - [Development and Contributing](development-and-contributing)
