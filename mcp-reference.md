@@ -57,6 +57,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `get_review_context` | review bundle with neighbors and risk |
 | `detect_changes` | git diff file list with node counts |
 | `build_or_update_graph` | full build or incremental update |
+| `postprocess_graph` | refresh derived graph analytics after build/update without reparsing |
 | `traverse_graph` | reachability walk from qualified name |
 | `get_minimal_context` | compact change review bundle |
 | `explain_change` | advanced deterministic impact analysis |
