@@ -66,6 +66,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `compact_session` | compact session event ledger: merge, decay, dedup, promote |
 | `resume_session` | fetch and optionally consume resume snapshot |
 | `search_saved_context` | search saved artifacts with BM25 + trigram fallback |
+| `search_decisions` | search persisted decision memory for prior conclusions |
 | `read_saved_context` | retrieve full artifact content by source_id with optional paging |
 | `save_context_artifact` | persist large outputs for later retrieval |
 | `get_context_stats` | session and content-store stats |
