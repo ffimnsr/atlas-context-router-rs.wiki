@@ -62,12 +62,15 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `explain_change` | advanced deterministic impact analysis |
 | `get_context` | general context engine for symbol/file/review/impact |
 | `get_session_status` | current session identity and resume availability |
+| `compact_session` | compact session event ledger: merge, decay, dedup, promote |
 | `resume_session` | fetch and optionally consume resume snapshot |
 | `search_saved_context` | search saved artifacts with BM25 + trigram fallback |
 | `read_saved_context` | retrieve full artifact content by source_id with optional paging |
 | `save_context_artifact` | persist large outputs for later retrieval |
 | `get_context_stats` | session and content-store stats |
 | `purge_saved_context` | remove saved artifacts by session or age |
+| `cross_session_search` | CM11: search saved context across all sessions for this repo |
+| `get_global_memory` | CM11: frequent symbols/files/workflows and related past sessions |
 | `symbol_neighbors` | immediate callers, callees, tests, and nearby nodes |
 | `cross_file_links` | files linked to a file by shared symbol references |
 | `concept_clusters` | related file groups around seed files |
