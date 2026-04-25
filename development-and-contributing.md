@@ -121,12 +121,34 @@ Skipped by default:
 - ignored directories like `.git`, `node_modules`, `target`, `.venv`
 - paths matched by `.atlasignore`
 
+Path identity rules:
+
+- normalize separators to `/`
+- normalize Unicode to NFC at shared `atlas-repo` boundary
+- preserve Unix casing, lowercase Windows identities
+- prefer filesystem-canonical absolute paths at CLI/watch boundaries so case-insensitive filesystems do not drift
+
+Symlink and loop policy:
+
+- tracked symlinks are skipped and never followed
+- repo scan reads git index, not recursive filesystem walks
+- submodule recursion dedupes canonical filesystem roots to guard symlink aliases and malformed loop topologies
+
 `.atlasignore` supports gitignore-like subset:
 
 - `*`
 - `**`
 - `?`
 - trailing `/` for directory prefix
+
+## Error Handling
+
+Use one workspace rule:
+
+- library crates expose typed errors or `atlas_core::Result<T>`
+- CLI, MCP, install, and process-entry boundaries may use `anyhow::Result<T>`
+- add context at boundaries; avoid leaking `anyhow::Error` through reusable library APIs
+- prefer `thiserror` enums for domain/storage layers
 
 ## Useful Wiki Pages For Dev Work
 
