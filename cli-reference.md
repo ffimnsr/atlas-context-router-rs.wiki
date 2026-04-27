@@ -171,11 +171,13 @@ Flags:
 - `--files <FILES>...`
 - `--max-depth <N>` default `3`
 - `--max-nodes <N>` default `200`
+- `--format <text|markdown>` default `text`
 
 Examples:
 
 ```bash
 atlas review-context --base origin/main
+atlas review-context --base origin/main --format markdown
 atlas review-context --files packages/atlas-cli/src/install.rs
 ```
 
