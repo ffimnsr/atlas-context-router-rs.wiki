@@ -161,7 +161,8 @@ Behavior:
 
 - `pre-commit`: runs `atlas update`, then `atlas detect-changes`
 - other hooks: runs `atlas update`, then compact change detection path
-- hooks append marker instead of replacing unrelated existing content
+- hooks store `# atlas-hook version: 1` marker inside managed block
+- existing non-Atlas `.git/hooks/*` files are left untouched unless `atlas install --force`
 - install is idempotent
 
 ## Instruction Injection

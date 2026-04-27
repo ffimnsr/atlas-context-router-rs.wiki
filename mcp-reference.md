@@ -43,6 +43,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `search_content` | content search by literal string or regex outside graph lookup |
 | `search_templates` | template file discovery by engine kind or extension |
 | `search_text_assets` | SQL, config, env, and prompt file discovery |
+| `broker_status` | lightweight broker liveness probe: PID, uptime, version |
 | `status` | compact graph health summary with machine-readable failure state |
 | `doctor` | full repo health checks: git, config, DB, build, and retrieval index |
 | `db_check` | SQLite integrity plus orphan-node and dangling-edge scan |
