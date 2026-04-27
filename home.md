@@ -121,7 +121,7 @@ See: [analysis-and-refactoring](analysis-and-refactoring)
 
 ## Key Defaults
 
-- Repo root auto-detect from cwd unless `--repo` passed
+- Repo root auto-detect from Git top-level discovered from cwd unless `--repo` passed; fallback to cwd outside Git
 - DB path default: `<repo>/.atlas/worldtree.db`
 - Config path default: `<repo>/.atlas/config.toml`
 - Global machine-readable mode: `--json`

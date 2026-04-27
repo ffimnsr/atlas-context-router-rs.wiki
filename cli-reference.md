@@ -4,7 +4,7 @@ This page list command surface, main flags, common examples.
 
 Global flags:
 
-- `--repo <REPO>`: repo root override
+- `--repo <REPO>`: repo root override; default resolves to Git top-level from cwd and falls back to cwd outside Git
 - `--db <DB>`: DB path override
 - `-v`, `--verbose`: diagnostic logs
 - `--json`: machine-readable output where supported
