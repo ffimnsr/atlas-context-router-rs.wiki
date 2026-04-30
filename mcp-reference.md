@@ -41,6 +41,9 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `batch_query_graph` | run up to 20 query_graph searches in one call |
 | `search_files` | file-path discovery by glob pattern outside graph lookup |
 | `search_content` | content search by literal string or regex outside graph lookup |
+| `read_file_excerpt` | repo-scoped file excerpt reads by line range or line-with-context |
+| `get_docs_section` | Markdown section lookup by heading path/slug or line number |
+| `read_file_around_match` | grouped snippets around literal or regex matches in one file |
 | `search_templates` | template file discovery by engine kind or extension |
 | `search_text_assets` | SQL, config, env, and prompt file discovery |
 | `broker_status` | lightweight broker liveness probe: PID, uptime, version |
@@ -84,8 +87,11 @@ Setup details: [setup-and-installation](setup-and-installation)
 1. `query_graph`: use for symbol names, definitions, and graph-native relationships.
 2. `search_files`: use when filename, extension, or path pattern is known but content is not.
 3. `search_content`: use for literal or regex text such as error strings, comments, config keys, SQL fragments, and embedded constants. Set `rich_snippets=true` only when grouped before/match/after context is worth larger payload.
-4. `search_templates`: use when looking for template files by engine or extension.
-5. `search_text_assets`: use for SQL, config, env, and prompt files outside graph-symbol lookup.
+4. `read_file_excerpt`: use when file path is already known and exact excerpt lines matter more than content search.
+5. `get_docs_section`: use when a Markdown heading path or line should resolve to a stable section unit.
+6. `read_file_around_match`: use when file path is known and you need grouped context around matched lines.
+7. `search_templates`: use when looking for template files by engine or extension.
+8. `search_text_assets`: use for SQL, config, env, and prompt files outside graph-symbol lookup.
 
 ## Output Format
 
