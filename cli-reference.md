@@ -253,6 +253,130 @@ atlas --json context "AuthService"
 
 More: [context-engine](context-engine)
 
+## Insights
+
+### `atlas insights architecture`
+
+Analyze module cycles, layer violations, and coupling hotspots.
+
+Flags:
+
+- `--limit <N>`
+
+Examples:
+
+```bash
+atlas insights architecture --limit 20
+atlas --json insights architecture
+```
+
+### `atlas insights metrics`
+
+Analyze graph health metrics, outliers, and complexity hotspots.
+
+Flags:
+
+- `--limit <N>`
+
+Examples:
+
+```bash
+atlas insights metrics --limit 20
+atlas --json insights metrics
+```
+
+### `atlas insights risk <SYMBOL>`
+
+Score deterministic risk for one symbol.
+
+Examples:
+
+```bash
+atlas insights risk src/service.rs::fn::compute
+atlas --json insights risk src/service.rs::fn::compute
+```
+
+### `atlas insights patterns`
+
+Detect repeated chains, isolated structures, hubs, and deep paths.
+
+Flags:
+
+- `--limit <N>`
+
+Examples:
+
+```bash
+atlas insights patterns --limit 20
+atlas --json insights patterns
+```
+
+### `atlas insights large-functions`
+
+Find large or complex functions.
+
+Flags:
+
+- `--files <FILES>...`
+- `--threshold <N>`
+- `--complexity-threshold <N>`
+- `--cognitive-threshold <N>`
+- `--nesting-threshold <N>`
+- `--mode <large|complex|large-or-complex>`
+- `--limit <N>`
+- `--include-tests`
+
+Examples:
+
+```bash
+atlas insights large-functions --threshold 80 --mode large-or-complex
+atlas --json insights large-functions --threshold 80 --mode large
+```
+
+### `atlas insights complex-functions`
+
+Find complexity-driven hotspots only.
+
+Flags:
+
+- `--files <FILES>...`
+- `--complexity-threshold <N>`
+- `--cognitive-threshold <N>`
+- `--nesting-threshold <N>`
+- `--limit <N>`
+- `--include-tests`
+
+Examples:
+
+```bash
+atlas insights complex-functions --complexity-threshold 15 --limit 20
+atlas --json insights complex-functions --complexity-threshold 15
+```
+
+Threshold and layer examples in `.atlas/config.toml`:
+
+```toml
+[insights]
+large_function_loc = 80
+high_fan_in = 20
+high_fan_out = 10
+high_coupling = 15
+deep_chain_length = 6
+repeated_call_chain_min_length = 3
+risk_medium_threshold = 35.0
+risk_high_threshold = 70.0
+
+[[insights.layer_rules]]
+name = "api"
+path_prefixes = ["src/api"]
+module_prefixes = []
+
+[[insights.layer_rules]]
+name = "domain"
+path_prefixes = ["src/domain"]
+module_prefixes = []
+```
+
 ## Analysis
 
 ### `atlas analyze remove <SYMBOL>`

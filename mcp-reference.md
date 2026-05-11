@@ -53,10 +53,16 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `debug_graph` | graph internals: node and edge breakdowns plus anomalies |
 | `explain_query` | explain how query_graph resolves and executes a request |
 | `resolve_symbol` | resolve symbol name or QN alias to canonical qualified_name |
+| `analyze_architecture` | deterministic architecture report with cycles, layers, and coupling hotspots |
+| `analyze_metrics` | deterministic metrics report with outliers and complexity hotspots |
+| `assess_risk` | deterministic risk assessment for one symbol with factor evidence |
+| `analyze_patterns` | deterministic pattern detection for repeated chains and isolated structures |
 | `analyze_safety` | refactor-safety analysis with callers, fan-out, and test adjacency |
 | `analyze_remove` | removal-impact analysis with bounded evidence |
 | `analyze_dead_code` | dead-code candidate detection with certainty tiers and blockers |
 | `analyze_dependency` | dependency-removal validation for a symbol |
+| `find_large_functions` | deterministic large/complex function discovery with thresholds and ranked evidence |
+| `find_complex_functions` | deterministic complex-function discovery with complexity thresholds |
 | `get_impact_radius` | changed-file impact traversal |
 | `get_review_context` | review bundle with neighbors and risk |
 | `detect_changes` | git diff file list with node counts |
@@ -108,6 +114,7 @@ Defaults:
 - `get_review_context`: `toon`
 - `explain_change`: `toon`
 - `get_context`: `toon`
+- insight tools return compact `toon` by default; pass `verbose=true` for full report bodies
 - everything else: `json`
 
 Resolution order:
