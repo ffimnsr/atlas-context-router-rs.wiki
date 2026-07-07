@@ -129,6 +129,46 @@ TOON notes:
 - round-trip validation required
 - fallback to JSON if TOON invalid, empty, or non-round-trippable
 
+## Error Classification
+
+Atlas split MCP failures into two classes:
+
+1. **Protocol errors**: request never reached valid tool execution.
+   - response shape: JSON-RPC top-level `error`
+   - common causes: malformed JSON-RPC envelope, missing `tools/call` params object, non-object `arguments`, unknown tool name, unsupported MCP method
+2. **Tool execution errors**: request reached valid tool dispatch, but tool failed on business/domain/runtime conditions.
+   - response shape: successful JSON-RPC response with `result.isError = true`
+   - common causes: missing file, invalid repo-relative path, stale graph/readiness block, symbol not found, timeout after dispatch, dependency failure, invalid regex inside tool handler
+
+Rule of thumb:
+
+- fail **before dispatch** => JSON-RPC `error`
+- fail **after dispatch** => tool `result.isError`
+
+### `tools/call` boundary
+
+Canonical `tools/call` split:
+
+- JSON-RPC `error`
+  - missing params object
+  - params not object
+  - missing `name`
+  - unknown tool name
+  - `arguments` present but not object
+- `result.isError = true`
+  - tool argument validation that happens inside handler
+  - graph readiness blocks
+  - file/symbol lookup misses
+  - dependency/service failures
+  - timeouts after tool dispatch started
+
+Client guidance:
+
+- Do not parse free text to classify failures.
+- For JSON-RPC `error`, use `error.data.atlas_error_code`.
+- For tool execution errors, use `result.structuredContent.code`.
+- `content[0].text` is for display only; `structuredContent` is canonical machine-readable contract.
+
 ## Response Metadata
 
 Atlas tools may attach compact top-level metadata fields outside `content`.
@@ -244,6 +284,20 @@ Session trust guidance:
 - present `atlas_freshness` means repo and DB may match, but index may lag working tree edits
 - `status` is quickest confirmation when repo/db pairing looks wrong or build state is unclear
 - `doctor` is preferred when session may be pointed at wrong repo, wrong DB, broken schema, or missing retrieval index
+
+## Legacy Client Migration Note
+
+Older clients may have parsed compact text blobs or legacy uppercase `Text` wrappers at MCP boundary.
+
+Current contract:
+
+- JSON-RPC protocol failures use top-level `error`
+- tool execution failures use `result.isError = true`
+- human-readable text lives in `result.content[0].text`
+- machine-readable fields live in `result.structuredContent`
+- legacy uppercase `Text` wrapper shape is no longer emitted at MCP server boundary
+
+If UI wants alternate presentation, keep adapter logic client-side. Do not depend on server-side legacy wrapper recreation.
 
 ## Tool Schemas
 
