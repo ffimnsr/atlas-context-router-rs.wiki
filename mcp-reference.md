@@ -37,6 +37,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 | Tool | Purpose |
 |------|---------|
 | `list_graph_stats` | node/edge counts and language breakdown |
+| `man` | runtime manual for one visible exported MCP tool |
 | `query_graph` | full-text graph search |
 | `batch_query_graph` | run up to 20 query_graph searches in one call |
 | `search_files` | file-path discovery by glob pattern outside graph lookup |
@@ -98,6 +99,20 @@ Setup details: [setup-and-installation](setup-and-installation)
 6. `read_file_around_match`: use when file path is known and you need grouped context around matched lines.
 7. `search_templates`: use when looking for template files by engine or extension.
 8. `search_text_assets`: use for SQL, config, env, and prompt files outside graph-symbol lookup.
+
+## Manual Surface
+
+Resolve runtime docs for one visible exported MCP tool:
+
+```bash
+atlas man mcp query_graph
+```
+
+MCP equivalent:
+
+```json
+{"name":"man","arguments":{"namespace":"mcp","tool_name":"query_graph","output_format":"json"}}
+```
 
 ## Output Format
 
