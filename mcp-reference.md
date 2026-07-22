@@ -37,7 +37,10 @@ Setup details: [setup-and-installation](setup-and-installation)
 | Tool | Purpose |
 |------|---------|
 | `list_graph_stats` | node/edge counts and language breakdown |
-| `man` | runtime manual for one visible exported MCP tool |
+| `tool_list` | compact runtime inventory of visible exported MCP tools |
+| `tool_search` | search visible exported MCP tools by name or description |
+| `tool_help` | runtime manual for one visible exported MCP tool by exact name |
+| `man` | namespace-aware manual alias for exported MCP tools |
 | `query_graph` | full-text graph search |
 | `batch_query_graph` | run up to 20 query_graph searches in one call |
 | `search_files` | file-path discovery by glob pattern outside graph lookup |
@@ -102,13 +105,29 @@ Setup details: [setup-and-installation](setup-and-installation)
 
 ## Manual Surface
 
-Resolve runtime docs for one visible exported MCP tool:
+Discover and inspect runtime MCP docs:
+
+```json
+{"name":"tool_list","arguments":{"output_format":"json"}}
+{"name":"tool_search","arguments":{"query":"context","output_format":"json"}}
+{"name":"tool_help","arguments":{"name":"query_graph","output_format":"json"}}
+```
+
+Read same docs through MCP resources:
+
+```json
+{"method":"resources/read","params":{"uri":"atlas://docs/index"}}
+{"method":"resources/read","params":{"uri":"atlas://tool-docs/query_graph"}}
+{"method":"resources/read","params":{"uri":"atlas://prompt-docs/review_change"}}
+```
+
+CLI/manual alias:
 
 ```bash
 atlas man mcp query_graph
 ```
 
-MCP equivalent:
+Namespace-aware MCP alias:
 
 ```json
 {"name":"man","arguments":{"namespace":"mcp","tool_name":"query_graph","output_format":"json"}}
