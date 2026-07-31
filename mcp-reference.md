@@ -24,6 +24,8 @@ Client config surface stays unchanged:
 
 Goal: give agents graph-aware context before file-scanning.
 
+Contract and compatibility policy: [mcp-tool-contracts](mcp-tool-contracts)
+
 ## Install Targets
 
 - GitHub Copilot: `.vscode/mcp.json`
@@ -257,12 +259,10 @@ Shape:
 
 ```json
 {
-  "mode": "explicit_files|base_ref|staged|working_tree",
+  "kind": "files|base|staged|working_tree",
   "resolved_files": ["src/service.rs"],
   "deleted_files": [],
-  "base": "origin/main",
-  "staged": false,
-  "working_tree": false
+  "base": "origin/main"
 }
 ```
 
@@ -270,7 +270,7 @@ Notes:
 
 - `resolved_files` is final non-deleted file set used by tool
 - `deleted_files` keeps deleted paths from diff input for audit/debug
-- exactly one source mode should be active
+- omitted source still materializes explicitly as `kind = "working_tree"`
 
 ### `atlas_freshness`
 
@@ -379,10 +379,10 @@ Args:
 
 ```json
 {
-  "files": ["src/lib.rs"],
-  "base": "origin/main",
-  "staged": false,
-  "working_tree": false,
+  "change_source": {
+    "kind": "files",
+    "files": ["src/lib.rs"]
+  },
   "max_depth": 5,
   "max_nodes": 200,
   "output_format": "json|toon"
@@ -405,10 +405,10 @@ Args:
 
 ```json
 {
-  "files": ["src/lib.rs"],
-  "base": "origin/main",
-  "staged": false,
-  "working_tree": false,
+  "change_source": {
+    "kind": "files",
+    "files": ["src/lib.rs"]
+  },
   "max_depth": 3,
   "max_nodes": 200,
   "output_format": "json|toon"
@@ -428,9 +428,10 @@ Args:
 
 ```json
 {
-  "base": "origin/main",
-  "staged": false,
-  "working_tree": false,
+  "change_source": {
+    "kind": "base",
+    "base": "origin/main"
+  },
   "output_format": "json|toon"
 }
 ```
@@ -446,10 +447,24 @@ Args:
 
 ```json
 {
-  "mode": "build|update",
-  "base": "origin/main",
-  "staged": false,
-  "files": ["src/lib.rs"],
+  "operation": {
+    "kind": "build"
+  },
+  "output_format": "json|toon"
+}
+```
+
+Or incremental update:
+
+```json
+{
+  "operation": {
+    "kind": "update",
+    "change_source": {
+      "kind": "base",
+      "base": "origin/main"
+    }
+  },
   "output_format": "json|toon"
 }
 ```
