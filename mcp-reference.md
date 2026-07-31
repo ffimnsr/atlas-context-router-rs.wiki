@@ -26,6 +26,8 @@ Goal: give agents graph-aware context before file-scanning.
 
 Contract and compatibility policy: [mcp-tool-contracts](mcp-tool-contracts)
 
+Agent-focused input-shape guide: [mcp-agent-ergonomics](mcp-agent-ergonomics)
+
 ## Install Targets
 
 - GitHub Copilot: `.vscode/mcp.json`
@@ -44,11 +46,11 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `tool_help` | Runtime manual for one visible exported MCP tool by exact name |
 | `man` | Namespace-aware manual alias for exported MCP tools |
 | `query_graph` | Keyword search with optional `regex` SQL-UDF filter; returns compact symbol list |
-| `batch_query_graph` | Run up to 20 `query_graph` searches in a single round-trip |
+| `batch_query_graph` | Run up to 20 `query_graph` searches in one round-trip; canonical input is top-level `items` array |
 | `search_files` | File-path discovery for config, templates, SQL, Markdown, and other non-code assets |
 | `search_content` | Literal or regex content search outside graph-symbol lookup |
-| `read_file_excerpt` | Repo-scoped file excerpt reads by line range or line-with-context |
-| `get_docs_section` | Markdown section lookup by heading path/slug or line number |
+| `read_file_excerpt` | Repo-scoped file excerpt reads with `selector.kind=range|ranges|context` |
+| `get_docs_section` | Markdown section lookup with `selector.kind=heading|line` |
 | `read_file_around_match` | Grouped snippets around literal or regex matches in one file |
 | `search_templates` | Discover HTML, Jinja, Handlebars, Tera, and related template files |
 | `search_text_assets` | Discover SQL, config, env, and prompt files |
@@ -71,9 +73,9 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `find_complex_functions` | Deterministic complex-function discovery with complexity thresholds |
 | `get_impact_radius` | Graph traversal from changed files |
 | `get_review_context` | Review bundle: symbols, neighbors, risk summary |
-| `get_context` | General context engine: symbol, file, review, impact |
-| `detect_changes` | Git diff → changed-file list with node counts |
-| `build_or_update_graph` | Full scan or incremental graph update |
+| `get_context` | General context engine with `target.kind=query|file|files` |
+| `detect_changes` | Git diff → changed-file list with canonical `change_source.kind` selectors |
+| `build_or_update_graph` | Full scan or incremental graph update via `operation.kind` |
 | `postprocess_graph` | Refresh derived graph analytics after build/update without reparsing |
 | `traverse_graph` | Bi-directional graph traversal from a qualified name |
 | `get_minimal_context` | Auto-detect changes and return compact impact bundle |
@@ -96,7 +98,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 
 ## Search Tool Selection
 
-1. `query_graph`: use for symbol names, definitions, and graph-native relationships.
+1. `query_graph`: use for symbol names, exact qualified names, and limited intent phrases. Supported `text` grammar: `compute`, `src/service.rs::fn::compute`, `who calls <symbol>`, `what breaks <symbol>`, `tests for <symbol>`. Natural-language-only descriptions without concrete identifiers are rejected.
 2. `search_files`: use when filename, extension, or path pattern is known but content is not.
 3. `search_content`: use for literal or regex text such as error strings, comments, config keys, SQL fragments, and embedded constants. Set `rich_snippets=true` only when grouped before/match/after context is worth larger payload.
 4. `read_file_excerpt`: use when file path is already known and exact excerpt lines matter more than content search.
@@ -107,7 +109,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 
 ## Manual Surface
 
-Discover and inspect runtime MCP docs:
+Discover and inspect runtime MCP docs. Runtime `tool_list` / `tool_help` output is canonical for exact current arguments and `input_contract` details:
 
 ```json
 {"name":"tool_list","arguments":{"output_format":"json"}}
@@ -627,6 +629,8 @@ Args:
   "output_format": "json|toon"
 }
 ```
+
+Returns stable object `structuredContent` with `query`, preview `matches`, `summary`, `truncated`, and `warnings`.
 
 Use when:
 

@@ -1,135 +1,38 @@
 # MCP Tool Contracts
 
-Purpose: define agent-safe MCP input-shape rules before per-tool simplification lands.
+Purpose: define current agent-safe MCP input contracts after Part IX simplification landed.
 
 Scope:
 
 - exported MCP tools from `atlas_mcp::tool_list()`
-- current inventory snapshot: `packages/atlas-mcp/tests/snapshots/mcp_input_shape_inventory.json`
-- compatibility window for legacy top-level selector fields
+- runtime manuals from `tool_help` / `man`
+- generated docs in `MCP_TOOLS.md`
+- enforcement tests in `packages/atlas-mcp/tests/mcp_input_shape_inventory.rs`
 
-## Inventory Classes
+## Core Contract Rules
 
-Every exported tool currently falls into one or more of these classes:
+1. Use canonical discriminated objects for multi-shape inputs.
+2. Do not send removed top-level legacy fields once a canonical object exists.
+3. Treat `structuredContent` as machine-readable contract. Treat `content[0].text` as display text.
+4. Treat runtime docs as source of truth for exact argument names, enum values, and minimal examples.
 
-- `single_shape`
-  - tool accepts one straightforward object shape
-  - example: `tool_help`, `status`, `read_saved_context`
-- `selector_family`
-  - tool exposes multiple top-level fields that select one semantic target or excerpt shape
-  - examples:
-    - `read_file_excerpt`: `line_ranges`, `start_line`, `end_line`, `line`, `before`, `after`
-    - `get_docs_section`: `heading`, `line`
-- `mode_family`
-  - tool multiplexes distinct operation or change-source modes behind one top-level object
-  - examples:
-    - change-source tools: `mode`, `files`, `base`, `staged`, `working_tree`
-    - `build_or_update_graph`: full-build versus incremental-update inputs mixed behind `mode`
-- `scope_family`
-  - tool chooses repo scope through `repo_id` or `all_repos`
-  - examples: `query_graph`, `batch_query_graph`, `detect_changes`, `get_impact_radius`, `resolve_symbol`
-- `legacy_precedence`
-  - tool currently accepts overlapping top-level families and runtime picks one branch instead of rejecting conflict
-  - examples:
-    - `get_context`: current precedence `files > file > query`
-    - `batch_query_graph`: legacy overlap still prioritizes `text`
-- `text_only_result`
-  - tool still returns text-only MCP content instead of stable object `structuredContent`
-  - examples: `query_graph`, `batch_query_graph`, `search_saved_context`, `search_decisions`, `cross_session_search`
+## Canonical Input Families
 
-## Current High-Risk Shapes
+### target family
 
-These surfaces need simplification first because agents can populate more than one family by accident:
+Use `target={ kind: 'query' | 'file' | 'files', ... }`.
 
-1. `get_context`
-   - legacy target fields: `query`, `file`, `files`
-   - problem: hidden precedence instead of fail-closed validation
-2. `batch_query_graph`
-   - fields: `text`, `queries`
-   - problem: legacy overlap path still prefers tokenized `text`
-3. change-source tools
-   - fields: `mode`, `files`, `base`, `staged`, `working_tree`
-   - tools: `detect_changes`, `get_impact_radius`, `get_review_context`, `get_minimal_context`, `explain_change`
-   - problem: same semantic family repeated across tools with multiple top-level combinations
-4. `read_file_excerpt`
-   - fields: `line_ranges`, `start_line`, `end_line`, `line`, `before`, `after`
-   - problem: selector family spread across parallel top-level fields
-5. `get_docs_section`
-   - fields: `heading`, `line`
-   - problem: two selector paths with top-level conflict handling
-6. multi-repo scope
-   - fields: `repo_id`, `all_repos`
-   - problem: one semantic axis represented by two top-level fields across several tools
+Used by:
 
-## Compatibility Policy
+- `get_context`
 
-This policy applies when new discriminated objects replace legacy top-level families.
+Removed top-level legacy fields:
 
-### First release after each migration
+- `query`
+- `file`
+- `files`
 
-Accept both:
-
-- legacy top-level fields
-- new discriminated object
-
-But only when exactly one family is materially present.
-
-Materially present means:
-
-- non-empty string
-- non-empty array
-- boolean selector explicitly set to meaningful value for that family
-- object with at least one required payload field populated
-
-Wrapper-emitted absent-equivalent values like `null`, empty array, or zero may keep existing narrow compatibility only where current handlers already normalize them.
-
-### Conflict rule
-
-Fail closed when both legacy and new families are populated.
-
-Required behavior:
-
-- return tool execution error on shared `ToolErrorPayload` path
-- include offending fields
-- include accepted shapes
-- include one retry example using new discriminated object
-
-Never pick one populated family silently.
-
-### Deprecation rule
-
-When legacy shape is accepted:
-
-- emit `warnings[]`, or
-- emit `_meta.deprecated_input_fields`
-
-Goal: client can detect that call succeeded through compatibility path instead of current canonical path.
-
-### Silent-ignore ban
-
-No compatibility path may silently ignore populated fields.
-
-Rejected examples:
-
-- populated `target` object plus populated legacy `query`
-- populated `selector` object plus populated legacy `line`
-- populated `repo_scope` object plus populated `all_repos`
-- populated `change_source` object plus populated legacy `files`
-
-## Accepted vs Rejected Shape Examples
-
-### `get_context`
-
-Accepted legacy during compatibility window:
-
-```json
-{
-  "query": "handle_request",
-  "output_format": "json"
-}
-```
-
-Accepted new shape:
+Example:
 
 ```json
 {
@@ -141,32 +44,23 @@ Accepted new shape:
 }
 ```
 
-Rejected mixed shape:
+### selector family
 
-```json
-{
-  "target": {
-    "kind": "query",
-    "query": "handle_request"
-  },
-  "file": "src/lib.rs",
-  "output_format": "json"
-}
-```
+Use `selector={ kind: ... }` instead of parallel top-level selector fields.
 
-Rejected conflicting legacy shape:
+Used by:
 
-```json
-{
-  "query": "handle_request",
-  "files": ["src/lib.rs"],
-  "output_format": "json"
-}
-```
+- `read_file_excerpt`
+  - `selector.kind = 'range' | 'ranges' | 'context'`
+- `get_docs_section`
+  - `selector.kind = 'heading' | 'line'`
 
-### `read_file_excerpt`
+Removed top-level legacy fields:
 
-Accepted new selector:
+- `read_file_excerpt`: `line_ranges`, `start_line`, `end_line`, `line`, `before`, `after`
+- `get_docs_section`: `heading`, `line`
+
+Examples:
 
 ```json
 {
@@ -180,27 +74,6 @@ Accepted new selector:
 }
 ```
 
-Rejected mixed selector:
-
-```json
-{
-  "file": "src/lib.rs",
-  "selector": {
-    "kind": "context",
-    "line": 42,
-    "before": 2,
-    "after": 2
-  },
-  "start_line": 10,
-  "end_line": 20,
-  "output_format": "json"
-}
-```
-
-### `get_docs_section`
-
-Accepted new selector:
-
 ```json
 {
   "file": "README.md",
@@ -212,20 +85,33 @@ Accepted new selector:
 }
 ```
 
-Rejected conflicting legacy selector:
+### change_source family
 
-```json
-{
-  "file": "README.md",
-  "heading": "document.install",
-  "line": 42,
-  "output_format": "json"
-}
-```
+Use `change_source={ kind: ... }`.
 
-### change-source tools
+Used by:
 
-Accepted new shape:
+- `detect_changes`
+- `get_impact_radius`
+- `get_review_context`
+- `get_minimal_context`
+- `explain_change`
+- continuity/session surfaces that accept repo change selection
+
+Accepted kinds depend on tool:
+
+- common kinds: `'base' | 'staged' | 'working_tree'`
+- tools that support explicit file lists also accept `'files'`
+
+Removed top-level legacy fields:
+
+- `mode`
+- `files`
+- `base`
+- `staged`
+- `working_tree`
+
+Example:
 
 ```json
 {
@@ -237,40 +123,27 @@ Accepted new shape:
 }
 ```
 
-Accepted legacy compatibility shape:
+### operation family
 
-```json
-{
-  "mode": "working_tree",
-  "output_format": "json"
-}
-```
+Use `operation={ kind: ... }` for graph build/update selection.
 
-Rejected mixed shape:
+Used by:
 
-```json
-{
-  "change_source": {
-    "kind": "staged"
-  },
-  "staged": true,
-  "output_format": "json"
-}
-```
+- `build_or_update_graph`
 
-Rejected conflicting legacy shape:
+Accepted kinds:
 
-```json
-{
-  "files": ["src/lib.rs"],
-  "base": "origin/main",
-  "output_format": "json"
-}
-```
+- `operation.kind = 'build'`
+- `operation.kind = 'update'` with nested `operation.change_source={ kind: ... }`
 
-### `build_or_update_graph`
+Removed top-level legacy fields:
 
-Accepted new build shape:
+- `mode`
+- `base`
+- `staged`
+- `files`
+
+Examples:
 
 ```json
 {
@@ -280,8 +153,6 @@ Accepted new build shape:
   "output_format": "json"
 }
 ```
-
-Accepted new update shape:
 
 ```json
 {
@@ -295,42 +166,50 @@ Accepted new update shape:
 }
 ```
 
-Accepted legacy compatibility shape:
+### batch items family
+
+Use top-level `items=[...]`.
+
+Used by:
+
+- `batch_query_graph`
+
+Removed top-level legacy fields:
+
+- `queries`
+- `text`
+
+Example:
 
 ```json
 {
-  "mode": "update",
-  "base": "origin/main",
+  "items": [
+    { "text": "compute" },
+    { "text": "handle_request", "include_files": true }
+  ],
   "output_format": "json"
 }
 ```
 
-Rejected mixed shape:
+### repo_scope family
 
-```json
-{
-  "operation": {
-    "kind": "build"
-  },
-  "mode": "build",
-  "output_format": "json"
-}
-```
+Use `repo_scope={ kind: 'current' | 'repo_id' | 'all', ... }`.
 
-Rejected invalid update shape:
+Used by multi-repo-capable tools such as:
 
-```json
-{
-  "operation": {
-    "kind": "update"
-  },
-  "output_format": "json"
-}
-```
+- `query_graph`
+- `batch_query_graph`
+- `detect_changes`
+- `get_impact_radius`
+- `resolve_symbol`
+- saved-context / cross-session search tools
 
-### repo scope
+Removed top-level legacy fields:
 
-Accepted new scope:
+- `repo_id`
+- `all_repos`
+
+Examples:
 
 ```json
 {
@@ -343,24 +222,58 @@ Accepted new scope:
 }
 ```
 
-Rejected mixed scope:
-
 ```json
 {
   "repo_scope": {
-    "kind": "all_repos"
+    "kind": "all"
   },
-  "repo_id": "atlas-core",
+  "text": "compute",
   "output_format": "json"
 }
 ```
 
+## Rejection Rules
+
+Calls fail closed when removed legacy fields appear.
+
+Required error behavior:
+
+- name offending fields
+- name canonical family to use
+- provide one valid retry example
+- never silently pick one populated family over another
+
+Representative rejection messages:
+
+- `legacy get_context target fields are no longer supported`
+- `legacy excerpt selector fields are no longer supported`
+- `legacy docs section selector fields are no longer supported`
+- `legacy change_source fields are no longer supported`
+- `legacy build_or_update_graph fields are no longer supported`
+- `legacy batch_query_graph fields are no longer supported`
+- `legacy repo scope fields are no longer supported`
+
 ## Enforcement
 
-Phase `MCP-ERG1` adds three guardrails:
+`MCP-ERG7` guardrails live in tests and runtime docs:
 
-- deterministic inventory snapshot at `packages/atlas-mcp/tests/snapshots/mcp_input_shape_inventory.json`
-- regression test scanning live exported descriptors from `atlas_mcp::tool_list()`
-- wording guard that blocks new descriptor descriptions containing hidden-precedence phrases like `if both are given` or `wins`
+- `packages/atlas-mcp/tests/mcp_input_shape_inventory.rs`
+  - rejects exported schemas that reintroduce known removed legacy fields
+  - rejects hidden-precedence wording like `wins`, `takes precedence`, or `ignored when both`
+- registry/output-schema tests
+  - require stable object `structuredContent` contracts for agent-facing tools
+- manual snapshots under `packages/atlas-mcp/tests/snapshots/manual_docs/`
+  - keep runtime manual output aligned with canonical schemas
+- generated docs
+  - `MCP_TOOLS.md` and runtime `tool_help` / `man` must describe same contract families
 
-Follow-on phases should update this document whenever a tool family moves from legacy top-level selectors to explicit discriminated objects.
+## Agent Guidance
+
+For symbol/relationship questions:
+
+1. call `tool_list` if tool inventory unknown
+2. call `tool_help` for exact current contract
+3. send canonical discriminated objects only
+4. parse `structuredContent` instead of scraping display text
+
+For implementation details and before/after examples, see `wiki/mcp-agent-ergonomics.md`.
