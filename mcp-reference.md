@@ -34,63 +34,63 @@ Setup details: [setup-and-installation](setup-and-installation)
 
 ## Tool List
 
-| Tool | Purpose |
-|------|---------|
-| `list_graph_stats` | node/edge counts and language breakdown |
-| `tool_list` | compact runtime inventory of visible exported MCP tools |
-| `tool_search` | search visible exported MCP tools by name or description |
-| `tool_help` | runtime manual for one visible exported MCP tool by exact name |
-| `man` | namespace-aware manual alias for exported MCP tools |
-| `query_graph` | full-text graph search |
-| `batch_query_graph` | run up to 20 query_graph searches in one call |
-| `search_files` | file-path discovery by glob pattern outside graph lookup |
-| `search_content` | content search by literal string or regex outside graph lookup |
-| `read_file_excerpt` | repo-scoped file excerpt reads by line range or line-with-context |
+| Tool | Description |
+|------|-------------|
+| `list_graph_stats` | Node/edge counts and language breakdown |
+| `tool_list` | Compact runtime inventory of visible exported MCP tools |
+| `tool_search` | Search visible exported MCP tools by name/title/description with explicit score factors and typo-tolerant fuzzy name matching |
+| `tool_help` | Runtime manual for one visible exported MCP tool by exact name |
+| `man` | Namespace-aware manual alias for exported MCP tools |
+| `query_graph` | Keyword search with optional `regex` SQL-UDF filter; returns compact symbol list |
+| `batch_query_graph` | Run up to 20 `query_graph` searches in a single round-trip |
+| `search_files` | File-path discovery for config, templates, SQL, Markdown, and other non-code assets |
+| `search_content` | Literal or regex content search outside graph-symbol lookup |
+| `read_file_excerpt` | Repo-scoped file excerpt reads by line range or line-with-context |
 | `get_docs_section` | Markdown section lookup by heading path/slug or line number |
-| `read_file_around_match` | grouped snippets around literal or regex matches in one file |
-| `search_templates` | template file discovery by engine kind or extension |
-| `search_text_assets` | SQL, config, env, and prompt file discovery |
-| `broker_status` | lightweight broker liveness probe: PID, uptime, version |
-| `status` | compact graph health summary with machine-readable failure state |
-| `doctor` | full repo health checks: git, config, DB, build, and retrieval index |
+| `read_file_around_match` | Grouped snippets around literal or regex matches in one file |
+| `search_templates` | Discover HTML, Jinja, Handlebars, Tera, and related template files |
+| `search_text_assets` | Discover SQL, config, env, and prompt files |
+| `broker_status` | Lightweight broker liveness probe: PID, uptime, version |
+| `status` | Compact graph health summary with machine-readable failure state |
+| `doctor` | Full repo health checks: git, config, DB, build, and retrieval index |
 | `db_check` | SQLite integrity plus orphan-node and dangling-edge scan |
-| `debug_graph` | graph internals: node and edge breakdowns plus anomalies |
-| `explain_query` | explain how query_graph resolves and executes a request |
-| `resolve_symbol` | resolve symbol name or QN alias to canonical qualified_name |
-| `analyze_architecture` | deterministic architecture report with cycles, layers, and coupling hotspots |
-| `analyze_metrics` | deterministic metrics report with outliers and complexity hotspots |
-| `assess_risk` | deterministic risk assessment for one symbol with factor evidence |
-| `analyze_patterns` | deterministic pattern detection for repeated chains and isolated structures |
-| `analyze_safety` | refactor-safety analysis with callers, fan-out, and test adjacency |
-| `analyze_remove` | removal-impact analysis with bounded evidence |
-| `analyze_dead_code` | dead-code candidate detection with certainty tiers and blockers |
-| `analyze_dependency` | dependency-removal validation for a symbol |
-| `find_large_functions` | deterministic large/complex function discovery with thresholds and ranked evidence |
-| `find_complex_functions` | deterministic complex-function discovery with complexity thresholds |
-| `get_impact_radius` | changed-file impact traversal |
-| `get_review_context` | review bundle with neighbors and risk |
-| `detect_changes` | git diff file list with node counts |
-| `build_or_update_graph` | full build or incremental update |
-| `postprocess_graph` | refresh derived graph analytics after build/update without reparsing |
-| `traverse_graph` | reachability walk from qualified name |
-| `get_minimal_context` | compact change review bundle |
-| `explain_change` | advanced deterministic impact analysis |
-| `get_context` | general context engine for symbol/file/review/impact |
-| `get_session_status` | current session identity and resume availability |
-| `compact_session` | compact session event ledger: merge, decay, dedup, promote |
-| `resume_session` | fetch and optionally consume resume snapshot |
-| `search_saved_context` | search saved artifacts with BM25 + trigram fallback |
-| `search_decisions` | search persisted decision memory for prior conclusions |
-| `read_saved_context` | retrieve full artifact content by source_id with optional paging |
-| `save_context_artifact` | persist large outputs for later retrieval |
-| `get_context_stats` | session and content-store stats |
-| `purge_saved_context` | remove saved artifacts by session or age |
+| `debug_graph` | Graph internals: node/edge kinds, top files, and anomalies |
+| `explain_query` | Explain how `query_graph` will tokenize and execute a request |
+| `resolve_symbol` | Resolve a symbol or QN alias to canonical `qualified_name` |
+| `analyze_architecture` | Deterministic architecture report with cycles, layers, and coupling hotspots |
+| `analyze_metrics` | Deterministic metrics report with outliers and complexity hotspots |
+| `assess_risk` | Deterministic risk assessment for one symbol with factor evidence |
+| `analyze_patterns` | Deterministic pattern detection for repeated chains and isolated structures |
+| `analyze_safety` | Refactor-safety analysis with callers, fan-out, and test adjacency |
+| `analyze_remove` | Removal-impact analysis with bounded evidence |
+| `analyze_dead_code` | Dead-code candidate detection with certainty tiers and blockers |
+| `analyze_dependency` | Dependency-removal validation for a symbol |
+| `find_large_functions` | Deterministic large/complex function discovery with thresholds and ranked evidence |
+| `find_complex_functions` | Deterministic complex-function discovery with complexity thresholds |
+| `get_impact_radius` | Graph traversal from changed files |
+| `get_review_context` | Review bundle: symbols, neighbors, risk summary |
+| `get_context` | General context engine: symbol, file, review, impact |
+| `detect_changes` | Git diff → changed-file list with node counts |
+| `build_or_update_graph` | Full scan or incremental graph update |
+| `postprocess_graph` | Refresh derived graph analytics after build/update without reparsing |
+| `traverse_graph` | Bi-directional graph traversal from a qualified name |
+| `get_minimal_context` | Auto-detect changes and return compact impact bundle |
+| `explain_change` | Advanced impact: risk, change kinds, boundary/test gaps |
+| `get_session_status` | Current session identity, event count, and resume state |
+| `repo_registry` | Persisted multi-repo registry inventory, relationships, trust, and warnings |
+| `compact_session` | Compact session event ledger: merge, decay, dedup, promote |
+| `resume_session` | Retrieve and consume current session snapshot |
+| `search_saved_context` | Search saved artifacts from prior tool outputs |
+| `search_decisions` | Search persisted decision memory for prior conclusions |
+| `read_saved_context` | Retrieve full artifact content by source_id with optional paging |
+| `save_context_artifact` | Store large context payloads for later retrieval |
+| `get_context_stats` | Session/content-store stats and DB paths |
+| `purge_saved_context` | Delete saved artifacts by session or age |
 | `cross_session_search` | CM11: search saved context across all sessions for this repo |
 | `get_global_memory` | CM11: frequent symbols/files/workflows and related past sessions |
-| `symbol_neighbors` | immediate callers, callees, tests, and nearby nodes |
-| `cross_file_links` | files linked to a file by shared symbol references |
-| `concept_clusters` | related file groups around seed files |
-| `resolve_symbol` | resolve symbol name or QN to canonical qualified_name |
+| `symbol_neighbors` | Immediate callers, callees, tests, and nearby graph nodes |
+| `cross_file_links` | Files semantically linked to a file by shared symbol references |
+| `concept_clusters` | Related file groups around seed files by coupling density |
 
 ## Search Tool Selection
 
