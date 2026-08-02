@@ -4,6 +4,7 @@
 - [Setup and Installation](setup-and-installation)
 - [CLI Reference](cli-reference)
 - [MCP Reference](mcp-reference)
+- [Session Memory Fallback](session-memory-fallback)
 - [Context Engine](context-engine)
 - [Analysis and Refactoring](analysis-and-refactoring)
 - [Ranking and Trimming Primitives](ranking-and-trimming-primitives)

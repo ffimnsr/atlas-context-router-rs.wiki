@@ -2,6 +2,8 @@
 
 `atlas install --platform codex` (or `atlas install --platform all`) writes three hook assets that wire Atlas lifecycle signals into every Codex CLI session in your repo.
 
+Native hooks and the MCP fallback surface (`record_session_event` / `wake_up` for hookless hosts) share one event service: both paths use the same event policy, redaction, storage routing, lifecycle actions, graph refresh, and review refresh, so behavior never drifts between hosts with and without hook support. See [Session Memory Fallback for Hookless Hosts](session-memory-fallback.md).
+
 ## Files written
 
 | File | Purpose |

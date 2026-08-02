@@ -81,6 +81,8 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `get_minimal_context` | Auto-detect changes and return compact impact bundle |
 | `explain_change` | Advanced impact: risk, change kinds, boundary/test gaps |
 | `get_session_status` | Current session identity, event count, and resume state |
+| `record_session_event` | Hook-equivalent MCP fallback capture for session/prompt/tool/stop events |
+| `wake_up` | Bounded session-start recall: focus, decisions, memories, readiness |
 | `repo_registry` | Persisted multi-repo registry inventory, relationships, trust, and warnings |
 | `compact_session` | Compact session event ledger: merge, decay, dedup, promote |
 | `resume_session` | Retrieve and consume current session snapshot |
