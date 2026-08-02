@@ -71,6 +71,10 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `analyze_dependency` | Dependency-removal validation for a symbol |
 | `find_large_functions` | Deterministic large/complex function discovery with thresholds and ranked evidence |
 | `find_complex_functions` | Deterministic complex-function discovery with complexity thresholds |
+| `find_similar_functions` | Similar callable discovery with score breakdown |
+| `find_duplicates` | Near-duplicate callable detection |
+| `infer_modules` | Explainable module inference from paths and graph |
+| `label_components` | Rule-based Atlas component labeling |
 | `get_impact_radius` | Graph traversal from changed files |
 | `get_review_context` | Review bundle: symbols, neighbors, risk summary |
 | `get_context` | General context engine with `target.kind=query|file|files` |
