@@ -516,6 +516,37 @@ atlas communities add-node auth src/auth.rs::fn::login
 atlas communities nodes auth
 ```
 
+## Memory
+
+Shared memory records stored in the continuity-side `session.db`; used by both
+CLI and MCP so record shape, defaults, and validation never drift.
+
+Scopes: `project` (default, visible repo-wide), `session` (same session only),
+`frontend` (requires `--frontend`, visible to the same frontend only),
+`global` (visible everywhere). Importances: `critical`, `high`, `normal`
+(default), `low`.
+
+Frontend identities normalize to `claude`, `codex`, `copilot`, `cli`, and
+`mcp` (aliases like `Claude Code` accepted). Unknown frontends are rejected
+unless `.atlas/config.toml` sets `[memory] allow_custom_frontends = true`.
+
+Subcommands:
+
+- `atlas memory store <TEXT> [--topic <T>] [--title <T>] [--importance <LEVEL>] [--scope <SCOPE>] [--frontend <NAME>] [--source-id <ID>]`
+- `atlas memory recall <QUERY> [--topic <T>] [--importance <LEVEL>] [--scope <SCOPE>] [--shared] [--limit <N>]`
+- `atlas memory list [--topic <T>] [--importance <LEVEL>] [--scope <SCOPE>] [--older-than <DATE>] [--newer-than <DATE>]`
+- `atlas memory delete <MEMORY_ID> [--dry-run]`
+
+Examples:
+
+```bash
+atlas memory store "hooks run after every commit" --topic hooks --importance critical
+atlas memory store "codex deploy preference" --scope frontend --frontend codex
+atlas memory recall deploy --shared
+atlas memory list --importance critical --older-than 2026-01-01
+atlas memory delete <MEMORY_ID> --dry-run
+```
+
 ## MCP and Ops
 
 ### `atlas serve`

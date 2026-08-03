@@ -78,6 +78,12 @@ using that `source_id`.
   `cross_session: true` to search all sessions for the repo.
 - `get_global_memory` — cross-session repo memory: frequent symbols, files,
   workflow patterns, and relevant past sessions.
+- `memory_recall` — shared memory recall with visibility rules (project/global
+  shared via `shared: true`; session- and frontend-scoped memories are only
+  visible to their owner). Ranked by exact topic match first.
+- `memory_store` — persist a memory with `topic`, `importance`, `scope`,
+  `frontend`, and `source_id`; defaults are `normal` importance and `project`
+  scope, matching the CLI exactly.
 
 ## Compaction
 
