@@ -117,12 +117,12 @@ Setup details: [setup-and-installation](setup-and-installation)
 
 ## Manual Surface
 
-Discover and inspect runtime MCP docs. Runtime `tool_list` / `tool_help` output is canonical for exact current arguments and `input_contract` details:
+Discover and inspect runtime MCP docs. Runtime `tool_list` / `tool_help` output is canonical for exact current arguments and `input_contract` details. JSON `structuredContent` is source of truth for machine reads:
 
 ```json
-{"name":"tool_list","arguments":{"output_format":"json"}}
-{"name":"tool_search","arguments":{"query":"context","output_format":"json"}}
-{"name":"tool_help","arguments":{"name":"query_graph","output_format":"json"}}
+{"name":"tool_list","arguments":{}}
+{"name":"tool_search","arguments":{"query":"context"}}
+{"name":"tool_help","arguments":{"name":"query_graph"}}
 ```
 
 Read same docs through MCP resources:
@@ -142,38 +142,18 @@ atlas man mcp query_graph
 Namespace-aware MCP alias:
 
 ```json
-{"name":"man","arguments":{"namespace":"mcp","tool_name":"query_graph","output_format":"json"}}
+{"name":"man","arguments":{"namespace":"mcp","tool_name":"query_graph"}}
 ```
 
-## Output Format
+## Result Contract
 
-Every tool accept optional `output_format`.
+Atlas MCP is JSON-only.
 
-Valid values:
-
-- `json`
-- `toon`
-
-Defaults:
-
-- `get_impact_radius`: `toon`
-- `get_review_context`: `toon`
-- `explain_change`: `toon`
-- `get_context`: `toon`
-- insight tools return compact `toon` by default; pass `verbose=true` for full report bodies
-- everything else: `json`
-
-Resolution order:
-
-1. explicit `arguments.output_format`
-2. env `ATLAS_MCP_OUTPUT_FORMAT`
-3. tool default
-
-TOON notes:
-
-- deterministic key sorting before encode
-- round-trip validation required
-- fallback to JSON if TOON invalid, empty, or non-round-trippable
+- `structuredContent` is canonical machine-readable payload
+- `content` is concise display text only
+- stable-object tools advertise `outputSchema` through rmcp-backed `rmcp::model::Tool` descriptors
+- text-only tools omit `outputSchema`
+- clients should not send legacy format-selector arguments
 
 ## Error Classification
 
@@ -217,571 +197,47 @@ Client guidance:
 
 ## Response Metadata
 
-Atlas tools may attach compact top-level metadata fields outside `content`.
+Atlas tools may attach compact JSON metadata outside `content`.
 
-Contract rules:
+Metadata rules:
 
-- top-level metadata keys are reserved under `atlas_*`
-- metadata fields stay outside `content[0].text` so JSON and TOON body shape stay compact
-- `atlas_provenance` is emitted on every exported MCP tool response
-- tool-specific metadata is optional and should be ignored when absent
-- agents should treat mismatched `repo_root`, unexpected `db_path`, or stale warnings as trust downgrades, not as hard proof that payload is wrong
+- `structuredContent` stays canonical for machine reads
+- `atlas_provenance` is emitted on exported Atlas tool results
+- graph/context/review tools may add `atlas_freshness` when working-tree edits can make graph-backed facts stale
+- some change-driven tools also emit `atlas_change_source` to echo normalized file/base selection
 
-Common fields:
+Current metadata fields:
 
-- `atlas_output_format`: actual rendered body format
-- `atlas_requested_output_format`: requested body format before fallback
-- `atlas_fallback_reason`: present only if TOON fallback to JSON happened
 - `atlas_provenance`: repo and index provenance for result trust
-
-### `atlas_provenance`
-
-Shape:
-
-```json
-{
-  "repo_root": "/repo/root",
-  "db_path": "/repo/root/.atlas/worldtree.db",
-  "indexed_file_count": 161,
-  "last_indexed_at": "2026-04-22 05:16:34"
-}
-```
-
-Use it to decide whether result came from expected repo and index.
-
-Agent trust workflow:
-
-1. Compare `atlas_provenance.repo_root` with expected workspace root.
-2. Compare `atlas_provenance.db_path` with expected Atlas DB for that repo.
-3. If either mismatches, treat session as misconfigured and call `status` or `doctor` before trusting graph-backed results.
-4. If `atlas_freshness.stale` is `true`, treat result as potentially outdated until `build_or_update_graph` runs.
-5. If both provenance and freshness look clean, normal graph-backed trust rules apply.
-
-### `atlas_change_source`
-
-Present on change-set tools that resolve files from git diff or explicit input:
-
-- `detect_changes`
-- `get_impact_radius`
-- `get_review_context`
-
-Shape:
-
-```json
-{
-  "kind": "files|base|staged|working_tree",
-  "resolved_files": ["src/service.rs"],
-  "deleted_files": [],
-  "base": "origin/main"
-}
-```
-
-Notes:
-
-- `resolved_files` is final non-deleted file set used by tool
-- `deleted_files` keeps deleted paths from diff input for audit/debug
-- omitted source still materializes explicitly as `kind = "working_tree"`
-
-### `atlas_freshness`
-
-Present only when Atlas detects pending graph-relevant working-tree changes that overlap files referenced by current result.
-
-Current tools:
-
-- `query_graph`
-- `get_context`
-- `get_review_context`
-- `get_impact_radius`
-
-Shape:
-
-```json
-{
-  "stale": true,
-  "changed_files": ["src/service.rs", "src/api.rs"],
-  "stale_result_files": ["src/service.rs"],
-  "warning": "Graph-backed answer may be stale: pending graph-relevant changes affect src/service.rs.",
-  "suggested_recovery": [
-    "run build_or_update_graph to refresh the graph",
-    "run detect_changes to inspect pending graph-relevant files"
-  ]
-}
-```
-
-Emission rules:
-
-- no field when repo clean for graph-relevant files
-- no field when pending changes do not overlap files used by result
-- no field for non-code zero-node changes like `.gitignore` unless Atlas already has graph facts tied to that path
-- comparison uses working-tree changes only; warning means graph-backed answer may lag current edits
-
-Interpretation:
-
-- `changed_files`: all pending graph-relevant changed paths Atlas considered
-- `stale_result_files`: subset of result-related files that overlap pending changes
-- `warning`: compact human-readable summary for agent/UI display
-- `suggested_recovery`: deterministic next actions; first choice usually `build_or_update_graph`
-
-Session trust guidance:
-
-- clean `atlas_provenance` plus absent `atlas_freshness` means repo/db pairing looks consistent for current result
-- present `atlas_freshness` means repo and DB may match, but index may lag working tree edits
-- `status` is quickest confirmation when repo/db pairing looks wrong or build state is unclear
-- `doctor` is preferred when session may be pointed at wrong repo, wrong DB, broken schema, or missing retrieval index
+- `atlas_change_source`: resolved change-source object after normalization
+- `atlas_freshness`: working-tree staleness warning for graph-backed results
 
 ## Legacy Client Migration Note
 
-Older clients may have parsed compact text blobs or legacy uppercase `Text` wrappers at MCP boundary.
+If your client still assumes old flat fields or hand-maintained examples:
 
-Current contract:
-
-- JSON-RPC protocol failures use top-level `error`
-- tool execution failures use `result.isError = true`
-- human-readable text lives in `result.content[0].text`
-- machine-readable fields live in `result.structuredContent`
-- legacy uppercase `Text` wrapper shape is no longer emitted at MCP server boundary
-
-If UI wants alternate presentation, keep adapter logic client-side. Do not depend on server-side legacy wrapper recreation.
+- use `result.structuredContent` for machine reads
+- treat top-level metadata fields as optional but stable when present
+- prefer discriminated objects such as `change_source.kind`, `target.kind`, and `operation.kind`
+- use runtime docs from `tool_list`, `tool_help`, and `atlas://tool-docs/{name}` instead of copying stale schema snippets
 
 ## Tool Schemas
 
-### `list_graph_stats`
+Atlas no longer documents hand-copied per-tool JSON fragments here.
 
-Args:
+Use runtime registry/docs instead:
 
-```json
-{
-  "output_format": "json|toon"
-}
-```
+- `tool_list`: exported tool inventory with rmcp-backed `inputSchema`, `outputSchema`, title, and description fields
+- `tool_help`: authoritative per-tool manual with `input_contract`, usage guidance, examples, and metadata fields
+- `atlas://tool-docs/{name}`: same manual surface through MCP resources
+- `MCP_TOOLS.md`: generated registry snapshot derived from rmcp-backed `rmcp::model::Tool` descriptors
 
-Return: graph stats like file count, node count, edge count, languages.
+Schema guidance:
 
-### `query_graph`
-
-Args:
-
-```json
-{
-  "text": "query text",
-  "kind": "function",
-  "language": "rust",
-  "limit": 20,
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- find symbols by keyword
-- restrict by node kind or language
-- get compact ranked result list
-
-Response metadata:
-
-- `atlas_result_kind = "symbol_search"`
-- `atlas_query_mode` explains FTS / regex / semantic path
-- `atlas_freshness` appears when result symbols live in files with pending graph-relevant changes
-
-### `get_impact_radius`
-
-Args:
-
-```json
-{
-  "change_source": {
-    "kind": "files",
-    "files": ["src/lib.rs"]
-  },
-  "max_depth": 5,
-  "max_nodes": 200,
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- changed file set known
-- need impacted nodes/files quickly
-
-Response metadata:
-
-- `atlas_change_source` reports resolved file set and source mode
-- `atlas_freshness` appears when resolved files still have pending graph-relevant edits
-
-### `get_review_context`
-
-Args:
-
-```json
-{
-  "change_source": {
-    "kind": "files",
-    "files": ["src/lib.rs"]
-  },
-  "max_depth": 3,
-  "max_nodes": 200,
-  "output_format": "json|toon"
-}
-```
-
-Return: changed symbols, impacted neighbors, critical edges, risk summary.
-
-Response metadata:
-
-- `atlas_change_source` reports resolved file set and source mode
-- `atlas_freshness` appears when review result overlaps pending graph-relevant edits
-
-### `detect_changes`
-
-Args:
-
-```json
-{
-  "change_source": {
-    "kind": "base",
-    "base": "origin/main"
-  },
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- agent need changed file list without manual git shelling
-- review path start
-
-### `build_or_update_graph`
-
-Args:
-
-```json
-{
-  "operation": {
-    "kind": "build"
-  },
-  "output_format": "json|toon"
-}
-```
-
-Or incremental update:
-
-```json
-{
-  "operation": {
-    "kind": "update",
-    "change_source": {
-      "kind": "base",
-      "base": "origin/main"
-    }
-  },
-  "output_format": "json|toon"
-}
-```
-
-Rules:
-
-- `mode = "build"` for full scan
-- `mode = "update"` for diff-based incremental work
-
-### `traverse_graph`
-
-Args:
-
-```json
-{
-  "from_qn": "src/lib.rs::fn::my_func",
-  "max_depth": 3,
-  "max_nodes": 100,
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- exact qualified name known
-- need callers/callees/reachable neighbors
-
-### `get_minimal_context`
-
-Args:
-
-```json
-{
-  "base": "origin/main",
-  "staged": false,
-  "max_depth": 2,
-  "max_nodes": 50,
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- agent need lower-token review bundle
-- change set should be auto-detected from git
-
-### `explain_change`
-
-Args:
-
-```json
-{
-  "files": ["src/lib.rs"],
-  "base": "origin/main",
-  "staged": false,
-  "max_depth": 5,
-  "max_nodes": 200,
-  "output_format": "json|toon"
-}
-```
-
-Return highlights:
-
-- risk level
-- change kind breakdown: `api_change`, `signature_change`, `internal_change`
-- boundary violations
-- affected tests and uncovered symbols
-
-### `get_context`
-
-Args:
-
-```json
-{
-  "query": "who calls handle_request",
-  "file": "src/auth.rs",
-  "files": ["src/auth.rs", "src/session.rs"],
-  "intent": "symbol|file|review|impact|usage_lookup|refactor_safety|dead_code_check|rename_preview|dependency_removal",
-  "max_nodes": 100,
-  "max_edges": 100,
-  "max_files": 20,
-  "max_depth": 2,
-  "code_spans": false,
-  "tests": false,
-  "imports": true,
-  "neighbors": false,
-  "semantic": false,
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- one tool should handle symbol/file/change context
-- agent want bounded result with ambiguity metadata
-
-#### Detail controls and token-use tradeoffs
-
-| Arg | Default | Token impact | When to enable |
-|-----|---------|-------------|----------------|
-| `max_files` | none | Reduces file list size. Large change-sets can produce dozens of files; cap to limit response size. | Any time the file section is large |
-| `max_nodes` | 100 | Hard cap on graph nodes returned. Lower values produce faster, smaller responses. | Token-constrained situations |
-| `max_edges` | 100 | Hard cap on graph edges. Reducing keeps call/import graph section compact. | When edge list dominates payload |
-| `max_depth` | 2 | Deeper traversal finds more transitive neighbours but expands the node set exponentially. | Refactor-safety and full-impact analysis |
-| `code_spans` | `false` | Adds `line_ranges` to each selected file entry. Useful for pinpointing exact edit coordinates but adds one range pair per file per node. Enable only when precise line numbers matter. | Targeted edits, patch generation |
-| `tests` | `false` | Includes test nodes and test-edge traversal. Roughly doubles node count for well-tested code. Enable when reviewing test coverage or debugging test failures. | Coverage reviews, test-targeted fixes |
-| `imports` | `true` | Import edges and importer/importee nodes. Disable to cut noise when only call edges matter (e.g. pure impact traversal). | Disable for tight call-graph slices |
-| `neighbors` | `false` | Adds containment-sibling nodes — other symbols declared in the same parent scope. Useful for understanding a type's full API surface. | Type-level refactoring, API review |
-| `semantic` | `false` | Before building context, runs graph-aware semantic search to resolve the best matching qualified name. Costs one extra search query but improves recall for approximate or short symbol names. | When symbol name is ambiguous or partial |
-
-Response metadata:
-
-- `atlas_context_files` — file paths used to assess freshness
-- `atlas_freshness` — appears when context touches files with pending graph-relevant edits
-- `atlas_detail_controls` — echoes every applied toggle and limit plus `omitted_sections` listing disabled sections; lets agents audit what was included
-
-### `get_session_status`
-
-Args:
-
-```json
-{
-  "session_id": "optional-session-id",
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- need current session id and event count
-- need to know whether resume snapshot already exists
-
-### `resume_session`
-
-Args:
-
-```json
-{
-  "session_id": "optional-session-id",
-  "mark_consumed": true,
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- agent restart need prior session summary
-- tool should consume snapshot after reading by default
-
-### `search_saved_context`
-
-Args:
-
-```json
-{
-  "query": "router bug",
-  "session_id": "optional-session-id",
-  "source_type": "review_context",
-  "limit": 10,
-  "output_format": "json|toon"
-}
-```
-
-Returns stable object `structuredContent` with `query`, preview `matches`, `summary`, `truncated`, and `warnings`.
-
-Use when:
-
-- prior large outputs may contain needed detail
-- want retrieval over stored artifacts instead of rerunning expensive tools
-
-### `save_context_artifact`
-
-Args:
-
-```json
-{
-  "content": "large output payload",
-  "label": "review bundle",
-  "source_type": "review_context",
-  "session_id": "optional-session-id",
-  "content_type": "text/markdown",
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- output too large to keep inline in chat history
-- want stable source id for later retrieval/search
-
-### `get_context_stats`
-
-Args:
-
-```json
-{
-  "session_id": "optional-session-id",
-  "output_format": "json|toon"
-}
-```
-
-Return: event counts, saved-source counts, chunk counts, and DB paths.
-
-### `purge_saved_context`
-
-Args:
-
-```json
-{
-  "session_id": "optional-session-id",
-  "keep_days": 30,
-  "purge_bridge_files": false,
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- clean one session completely
-- apply age-based cleanup to stored artifacts
-
-### `symbol_neighbors`
-
-Args:
-
-```json
-{
-  "qname": "src/lib.rs::fn::my_func",
-  "limit": 10,
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- exact symbol qualified name already known
-- need local neighborhood faster than full traversal
-
-### `cross_file_links`
-
-Args:
-
-```json
-{
-  "file": "src/auth.rs",
-  "limit": 20,
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- need files that reference symbols defined in one file
-- want coupling view ordered by shared reference strength
-
-### `concept_clusters`
-
-Args:
-
-```json
-{
-  "files": ["src/auth.rs", "src/session.rs"],
-  "limit": 10,
-  "output_format": "json|toon"
-}
-```
-
-Use when:
-
-- need groups of related files around seed files
-- want coupling-based file clusters for review or refactor planning
-
-More: [context-engine](context-engine)
-
-### `resolve_symbol`
-
-Resolve a symbol name or qualified name to its canonical `qualified_name`.
-
-Args:
-
-```json
-{
-  "name": "handle_request",
-  "kind": "fn",
-  "file": "src/",
-  "language": "rust",
-  "limit": 10,
-  "output_format": "json|toon"
-}
-```
-
-- `name` (required): symbol name, partial name, or full qualified name
-- `kind`: optional kind filter; accepts aliases (see table below)
-- `file`: optional file-path substring filter
-- `language`: optional language filter
-- `limit`: max matches returned (default 10)
-
-**QN fast-path**: if `name` contains `::`, the tool performs an exact
-qualified-name lookup (with alias normalisation) before falling back to
-full-text search.  Pass the result `qualified_name` to `symbol_neighbors`
-or `traverse_graph` for graph traversal.
-
-Use when:
-
-- converting a human-readable symbol name to its exact `qualified_name`
-- resolving a qualified name that may use a non-canonical kind token
-- agent cannot copy a qualified name from a prior `query_graph` result
+- stable-object tools advertise `outputSchema`; consume `structuredContent`
+- text-only tools omit `outputSchema`; consume `content`
+- do not send legacy format-selector arguments
+- when exact accepted shapes matter, trust live registry/manual output over this wiki page
 
 ## Canonical Qualified-Name Tokens
 
@@ -839,9 +295,9 @@ Tool results return MCP content payload with Atlas metadata.
 
 Important response metadata:
 
-- `atlas_output_format`
-- `atlas_requested_output_format`
-- fallback reason when TOON request fall back to JSON
+- `atlas_provenance`
+- `atlas_change_source` when a tool normalizes file/base selectors
+- `atlas_freshness` when graph-backed facts may lag working-tree edits
 
 ## Recommended Agent Workflow
 
@@ -867,9 +323,7 @@ Review current worktree:
 {
   "name": "get_minimal_context",
   "arguments": {
-    "max_depth": 2,
-    "max_nodes": 50,
-    "output_format": "toon"
+    "change_source": { "kind": "working_tree" }
   }
 }
 ```
@@ -880,9 +334,8 @@ Inspect symbol usage:
 {
   "name": "get_context",
   "arguments": {
-    "query": "who calls handle_request",
-    "intent": "usage_lookup",
-    "output_format": "json"
+    "target": { "kind": "query", "query": "handle_request" },
+    "intent": "usage_lookup"
   }
 }
 ```
