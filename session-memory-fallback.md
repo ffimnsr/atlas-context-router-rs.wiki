@@ -74,8 +74,8 @@ using that `source_id`.
 
 - `search_decisions` — lexical search over persisted decision memory; rank exact
   topic matches above broad matches; pass `session_id` to restrict scope.
-- `search_saved_context` — BM25 + trigram search over saved artifacts; pass
-  `cross_session: true` to search all sessions for the repo.
+- `search_saved_context` — BM25 + trigram search over saved artifacts in current session scope.
+- `cross_session_search` — search saved artifacts across all sessions for current repo.
 - `get_global_memory` — cross-session repo memory: frequent symbols, files,
   workflow patterns, and relevant past sessions.
 - `memory_recall` — shared memory recall with visibility rules (project/global

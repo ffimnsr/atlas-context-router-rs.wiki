@@ -10,7 +10,7 @@ Runtime docs are canonical:
 
 ## Core rules
 
-1. Use discriminated objects like `target.kind`, `selector.kind`, `change_source.kind`, `operation.kind`, and `repo_scope.kind`.
+1. Use discriminated objects like `target.kind`, `selector.kind`, `change_source.kind`, and `repo_scope.kind`.
 2. Do not send removed top-level legacy fields like `query`, `file`, `files`, `heading`, `line`, `repo_id`, `all_repos`, `mode`, `queries`, or `text` where canonical object fields already exist.
 3. Treat `structuredContent` as machine-readable contract. Treat `content[0].text` as display text.
 4. When runtime docs and static markdown disagree, trust runtime docs.
@@ -26,8 +26,7 @@ Query target:
   "target": {
     "kind": "query",
     "query": "compute"
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -38,8 +37,7 @@ File target:
   "target": {
     "kind": "file",
     "file": "src/lib.rs"
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -50,8 +48,7 @@ Changed-files target:
   "target": {
     "kind": "files",
     "files": ["src/lib.rs"]
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -66,8 +63,7 @@ Range selector:
     "kind": "range",
     "start_line": 10,
     "end_line": 20
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -81,8 +77,7 @@ Multi-range selector:
     "line_ranges": [
       { "start_line": 10, "end_line": 20 }
     ]
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -96,8 +91,7 @@ Line-context selector:
     "line": 42,
     "before": 2,
     "after": 2
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -111,8 +105,7 @@ Heading selector:
   "selector": {
     "kind": "heading",
     "heading": "document.install"
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -124,8 +117,7 @@ Line selector:
   "selector": {
     "kind": "line",
     "line": 42
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -146,8 +138,7 @@ Base diff:
   "change_source": {
     "kind": "base",
     "base": "origin/main"
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -157,8 +148,7 @@ Staged diff:
 {
   "change_source": {
     "kind": "staged"
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -168,8 +158,7 @@ Working-tree diff:
 {
   "change_source": {
     "kind": "working_tree"
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -180,37 +169,31 @@ Explicit-files diff:
   "change_source": {
     "kind": "files",
     "files": ["src/lib.rs"]
-  },
-  "output_format": "json"
+  }
 }
 ```
 
-### `build_or_update_graph`
+### Graph build and update
 
-Full build:
+Full build for missing, corrupt, or deliberately rebuilt graph:
+
+```json
+{}
+```
+
+Call `build_graph` with this empty object.
+
+Incremental update from working-tree edits:
 
 ```json
 {
-  "operation": {
-    "kind": "build"
-  },
-  "output_format": "json"
+  "change_source": {
+    "kind": "working_tree"
+  }
 }
 ```
 
-Incremental update:
-
-```json
-{
-  "operation": {
-    "kind": "update",
-    "change_source": {
-      "kind": "working_tree"
-    }
-  },
-  "output_format": "json"
-}
-```
+Call `update_graph` with this direct `change_source` object. Do not send `operation` to either tool.
 
 ### Multi-repo scope
 
@@ -220,8 +203,7 @@ Current repo:
 {
   "repo_scope": {
     "kind": "current"
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -232,8 +214,7 @@ One registered repo:
   "repo_scope": {
     "kind": "repo_id",
     "repo_id": "primary"
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -243,8 +224,7 @@ All enabled repos:
 {
   "repo_scope": {
     "kind": "all"
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -255,8 +235,7 @@ All enabled repos:
   "items": [
     { "text": "compute" },
     { "text": "handle_request", "include_files": true }
-  ],
-  "output_format": "json"
+  ]
 }
 ```
 

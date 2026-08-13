@@ -220,7 +220,7 @@ If your client still assumes old flat fields or hand-maintained examples:
 
 - use `result.structuredContent` for machine reads
 - treat top-level metadata fields as optional but stable when present
-- prefer discriminated objects such as `change_source.kind`, `target.kind`, and `operation.kind`
+- prefer discriminated objects such as `change_source.kind`, `target.kind`, and `repo_scope.kind`
 - use runtime docs from `tool_list`, `tool_help`, and `atlas://tool-docs/{name}` instead of copying stale schema snippets
 
 ## Tool Schemas
@@ -271,7 +271,7 @@ Examples:
 
 ### Kind-token aliases
 
-`resolve_symbol` and `resolve_target` accept these non-canonical aliases and
+`resolve_symbol` accepts these non-canonical aliases and
 normalise them before lookup:
 
 | User input | Canonical token |

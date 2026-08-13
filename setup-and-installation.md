@@ -228,10 +228,6 @@ Backends supported by URL shape:
 - Ollama style: non-`/v1` base, sends `POST /api/embed`
 - OpenAI-compatible style: base URL containing `/v1`, sends `POST /v1/embeddings`
 
-### MCP Output
-
-- `ATLAS_MCP_OUTPUT_FORMAT`: default MCP output format when tool args omit `output_format`
-- Valid values: `json`, `toon`
 
 ## Shell Completion
 

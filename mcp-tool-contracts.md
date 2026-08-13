@@ -39,8 +39,7 @@ Example:
   "target": {
     "kind": "query",
     "query": "handle_request"
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -69,8 +68,7 @@ Examples:
     "kind": "range",
     "start_line": 10,
     "end_line": 20
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -80,8 +78,7 @@ Examples:
   "selector": {
     "kind": "heading",
     "heading": "document.install"
-  },
-  "output_format": "json"
+  }
 }
 ```
 
@@ -118,53 +115,29 @@ Example:
   "change_source": {
     "kind": "files",
     "files": ["src/lib.rs"]
-  },
-  "output_format": "json"
+  }
 }
 ```
 
-### operation family
+### graph refresh tools
 
-Use `operation={ kind: ... }` for graph build/update selection.
+Use `build_graph` for a missing, corrupt, or deliberately rebuilt graph. Call it with an empty object:
 
-Used by:
+```json
+{}
+```
 
-- `build_or_update_graph`
-
-Accepted kinds:
-
-- `operation.kind = 'build'`
-- `operation.kind = 'update'` with nested `operation.change_source={ kind: ... }`
-
-Removed top-level legacy fields:
-
-- `mode`
-- `base`
-- `staged`
-- `files`
-
-Examples:
+Use `update_graph` after edits. Provide `change_source` directly:
 
 ```json
 {
-  "operation": {
-    "kind": "build"
-  },
-  "output_format": "json"
+  "change_source": {
+    "kind": "working_tree"
+  }
 }
 ```
 
-```json
-{
-  "operation": {
-    "kind": "update",
-    "change_source": {
-      "kind": "working_tree"
-    }
-  },
-  "output_format": "json"
-}
-```
+Do not send `operation` to either tool. For base or explicit-file updates, use the same direct `change_source` family described above.
 
 ### batch items family
 
@@ -186,8 +159,7 @@ Example:
   "items": [
     { "text": "compute" },
     { "text": "handle_request", "include_files": true }
-  ],
-  "output_format": "json"
+  ]
 }
 ```
 
@@ -217,8 +189,7 @@ Examples:
     "kind": "repo_id",
     "repo_id": "atlas-core"
   },
-  "text": "compute",
-  "output_format": "json"
+  "text": "compute"
 }
 ```
 
@@ -227,8 +198,7 @@ Examples:
   "repo_scope": {
     "kind": "all"
   },
-  "text": "compute",
-  "output_format": "json"
+  "text": "compute"
 }
 ```
 
@@ -249,7 +219,8 @@ Representative rejection messages:
 - `legacy excerpt selector fields are no longer supported`
 - `legacy docs section selector fields are no longer supported`
 - `legacy change_source fields are no longer supported`
-- `legacy build_or_update_graph fields are no longer supported`
+- `build_graph does not accept operation or change_source`
+- `update_graph does not accept operation`
 - `legacy batch_query_graph fields are no longer supported`
 - `legacy repo scope fields are no longer supported`
 
