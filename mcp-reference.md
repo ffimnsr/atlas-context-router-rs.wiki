@@ -79,7 +79,8 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `get_review_context` | Review bundle: symbols, neighbors, risk summary |
 | `get_context` | General context engine with `target.kind=query|file|files` |
 | `detect_changes` | Git diff → changed-file list with canonical `change_source.kind` selectors |
-| `build_or_update_graph` | Full scan or incremental graph update via `operation.kind` |
+| `build_graph` | Full graph build; call with `{}` when graph is missing, corrupt, or needs full reindex |
+| `update_graph` | Incremental graph update with direct `change_source` selector |
 | `postprocess_graph` | Refresh derived graph analytics after build/update without reparsing |
 | `traverse_graph` | Bi-directional graph traversal from a qualified name |
 | `get_minimal_context` | Auto-detect changes and return compact impact bundle |
