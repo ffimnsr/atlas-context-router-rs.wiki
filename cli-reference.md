@@ -124,6 +124,36 @@ atlas query "rank fusion" --hybrid
 
 `--hybrid` need embedding backend config. See [setup-and-installation](setup-and-installation).
 
+### `atlas symbols`
+
+Deterministic, paginated symbol inventory over the graph (file path, line,
+qualified name ordering). Useful for enumerating every function, struct, or
+test in a repo without FTS ranking.
+
+Flags:
+
+- `--kind <KIND>` filter by node kind (`function`, `struct`, `test`, ...); accepts aliases like `fn`
+- `--language <LANG>`
+- `--subpath <PATH>`
+- `--repo-id <ID>` restrict to one repo in multi-repo graphs
+- `--limit <N>` default `100`
+- `--offset <N>` default `0`
+- `--allow-stale`, `--allow-partial`
+
+Examples:
+
+```bash
+atlas symbols --kind function --limit 100
+atlas symbols --kind function --limit 100 --offset 100
+atlas symbols --kind fn --subpath packages/atlas-core
+atlas symbols --kind function --repo-id repo_4d07b53766d88ffd
+```
+
+JSON output includes `total`, `limit`, `offset`, `returned`, `has_more`, and
+`next_offset`, so scripted callers can page deterministically. In the
+interactive shell, `/symbols --kind function --limit 1` prints the same listing
+with a resumable `/symbols --offset ...` hint.
+
 ### `atlas explain-query <TEXT>`
 
 Show match details and timing for query behavior.

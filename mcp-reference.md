@@ -41,6 +41,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 | Tool | Description |
 |------|-------------|
 | `list_graph_stats` | Node/edge counts and language breakdown |
+| `list_symbols` | Paginated symbol inventory with kind/language/subpath filters and total counts |
 | `tool_list` | Compact runtime inventory of visible exported MCP tools |
 | `tool_search` | Search visible exported MCP tools by name/title/description with explicit score factors and typo-tolerant fuzzy name matching |
 | `tool_help` | Runtime manual for one visible exported MCP tool by exact name |
