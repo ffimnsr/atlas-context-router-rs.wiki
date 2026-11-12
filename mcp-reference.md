@@ -86,6 +86,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `update_graph` | Incremental graph update with direct `change_source` selector |
 | `postprocess_graph` | Refresh derived graph analytics after build/update without reparsing |
 | `traverse_graph` | Bi-directional graph traversal from a qualified name |
+| `trace_calls` | Directional call-chain trace with optional shortest-path search (`direction`, `edge_kinds`, `to`) |
 | `get_minimal_context` | Auto-detect changes and return compact impact bundle |
 | `explain_change` | Advanced impact: risk, change kinds, boundary/test gaps |
 | `get_session_status` | Current session identity, event count, and resume state |

@@ -170,6 +170,34 @@ JSON output includes `total`, `limit`, `offset`, `returned`, `has_more`, and
 interactive shell, `/symbols --kind function --limit 1` prints the same listing
 with a resumable `/symbols --offset ...` hint.
 
+### `atlas trace <FROM>`
+
+Directional call-chain trace. Follows callers (`up`), callees (`down`), or both,
+and optionally finds the shortest call path to `--to <TARGET>`. Traversal follows
+call edges only by default and resolves every hop to a real graph node, so
+expression-level call targets never appear in the chain.
+
+Flags:
+
+- `--direction <DIR>` `down` (default), `up`, or `both`
+- `--to <TARGET>` return the shortest path instead of a full trace
+- `--edge-kind <KIND>` repeatable; default `calls` (also `imports`, `references`, `tests`, ...)
+- `--depth <N>` default `3`
+- `--max-nodes <N>` default `200`
+- `--allow-stale`, `--allow-partial`
+
+Examples:
+
+```bash
+atlas trace build_graph --direction down --depth 2
+atlas trace reconcile_call_targets --direction up
+atlas trace build_graph --to resolve_import_target
+atlas --json trace build_graph --edge-kind calls --edge-kind implements
+```
+
+`FROM` and `--to` accept a symbol name or a qualified name. Ambiguous plain
+names fail with a candidate list; use the qualified name to disambiguate.
+
 ### `atlas explain-query <TEXT>`
 
 Show match details and timing for query behavior.
