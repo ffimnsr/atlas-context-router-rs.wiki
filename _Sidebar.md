@@ -5,6 +5,8 @@
 - [CLI Reference](cli-reference)
 - [MCP Reference](mcp-reference)
 - [Session Memory Fallback](session-memory-fallback)
+- [Memory Architecture](memory-architecture)
+- [Overview Memory](overview-memory)
 - [Context Engine](context-engine)
 - [Analysis and Refactoring](analysis-and-refactoring)
 - [Ranking and Trimming Primitives](ranking-and-trimming-primitives)
