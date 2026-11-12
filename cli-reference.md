@@ -586,6 +586,38 @@ atlas memory list --importance critical --older-than 2026-01-01
 atlas memory delete <MEMORY_ID> --dry-run
 ```
 
+## Memoir
+
+Memoir concept graphs are a separate semantic knowledge layer stored in
+`session.db`. They never merge into the code graph `nodes`/`edges`, and code
+graph queries cannot observe memoir tables unless a memoir command or tool is
+invoked explicitly. Graph identity is `(repo_root, scope, name)`; concept
+identity is `(graph_id, name)`; both names are case-insensitive.
+
+Relation vocabulary is controlled: `depends_on`, `part_of`, `contradicts`,
+`refines`, `replaces`, `caused_by`, `fixed_by`, `blocked_by`, `decided_by`, and
+`related_to`. Unknown relation names are rejected. Aliases normalize with
+explicit rules: `replaced_by` reverses direction into `replaces`, and
+`separate_from` becomes `related_to` with an alias tag in relation metadata.
+Missing concepts are never auto-created unless `--allow-missing-concepts`
+(CLI) or `create_missing: true` (MCP) is set.
+
+Subcommands:
+
+- `atlas memoir create <NAME> [--description <TEXT>] [--scope <SCOPE>]`
+- `atlas memoir add-concept <GRAPH> <NAME> <DESCRIPTION> [--kind <KIND>] [--source-id <ID>] [--scope <SCOPE>]`
+- `atlas memoir link <GRAPH> <SOURCE> <TARGET> --relation <TYPE> [--confidence <0.0-1.0>] [--source-id <ID>] [--scope <SCOPE>] [--allow-missing-concepts]`
+- `atlas memoir inspect <CONCEPT> [--graph <GRAPH>] [--depth <1-5>] [--relation <TYPE>] [--scope <SCOPE>]`
+
+Examples:
+
+```bash
+atlas memoir create Architecture --description "service map"
+atlas memoir add-concept Architecture parser "Source parser" --kind component --source-id artifact-1
+atlas memoir link Architecture parser lexer --relation depends_on --confidence 0.9
+atlas memoir inspect parser --graph Architecture --depth 2 --relation depends_on
+```
+
 ## MCP and Ops
 
 ### `atlas serve`
