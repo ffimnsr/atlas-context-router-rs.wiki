@@ -49,6 +49,10 @@ atlas build
 atlas build --fail-fast
 ```
 
+`--json` output includes a `reachability` summary when call targets were
+reconciled: owners indexed/skipped, unknown reasons, unresolved modules, and
+weak edges accepted or rejected. See [Reachability](reachability).
+
 ### `atlas update`
 
 Incremental graph update from git diff or explicit files.
@@ -70,6 +74,9 @@ atlas update --staged
 atlas update --working-tree
 atlas update --files src/lib.rs src/main.rs
 ```
+
+`--json` output includes the same `reachability` summary as
+`atlas build --json`.
 
 ### `atlas status`
 
@@ -680,9 +687,17 @@ atlas completions powershell
 
 Health check for repo/config/DB.
 
+`--json` output includes `reachability_measurement` (weak `same_package` edge
+sample) and `reachability` (Rust module guard coverage, unknown reasons, and
+persisted weak-edge outcomes). See [Reachability](reachability).
+
 ### `atlas db-check`
 
 Integrity check for DB plus orphan/dangling checks.
+
+`--json` output includes `reachability_provenance`, validating persisted
+`extra_json.reachability` values only. In-memory index statistics are not
+reported here.
 
 ### `atlas debug-graph`
 

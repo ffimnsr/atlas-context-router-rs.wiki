@@ -9,6 +9,7 @@
 - [Overview Memory](overview-memory)
 - [Context Engine](context-engine)
 - [Context Telemetry](context-telemetry)
+- [Reachability](reachability)
 - [Analysis and Refactoring](analysis-and-refactoring)
 - [Ranking and Trimming Primitives](ranking-and-trimming-primitives)
 - [Retrieval Evaluation](retrieval-evaluation)
