@@ -556,6 +556,15 @@ Scopes: `project` (default, visible repo-wide), `session` (same session only),
 `global` (visible everywhere). Importances: `critical`, `high`, `normal`
 (default), `low`.
 
+Recall spans prior sessions of the same repo while keeping scope boundaries:
+`project` and `global` rows stay visible across sessions, `frontend` rows stay
+limited to the same frontend, and `session` rows stay limited to their owning
+session. Ranking is lexical-first, then importance, scope visibility,
+source-backed evidence, and recency; only curated memory rows are returned, so
+raw session events never enter future context. JSON output exposes
+`relevance_score` (lexical tier), `recall_score`, and a `ranking` evidence
+object.
+
 Frontend identities normalize to `claude`, `codex`, `copilot`, `cli`, and
 `mcp` (aliases like `Claude Code` accepted). Unknown frontends are rejected
 unless `.atlas/config.toml` sets `[memory] allow_custom_frontends = true`.
