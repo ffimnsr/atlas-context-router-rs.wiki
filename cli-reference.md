@@ -19,11 +19,20 @@ atlas --help
 
 ### `atlas init`
 
-Initialize `.atlas/`, DB, default config.
+Initialize `.atlas/`, DB, default config, and one shell-first install mode.
 
 ```bash
 atlas init
+atlas init --mode mcp        # default: copyable MCP stdio entry under .atlas/agent
+atlas init --mode hook       # git hooks + .atlas/hooks/atlas-hook
+atlas init --mode cli        # managed AGENTS.md instruction block
+atlas init --mode all        # mcp + hook + cli
+atlas init --mode all --dry-run
 ```
+
+Every mode is idempotent; `--dry-run` lists the exact files the mode would
+create or refresh without writing anything, and `--force` overwrites
+user-edited assets or non-Atlas hooks.
 
 ### `atlas build`
 
@@ -572,9 +581,18 @@ unless `.atlas/config.toml` sets `[memory] allow_custom_frontends = true`.
 Subcommands:
 
 - `atlas memory store <TEXT> [--topic <T>] [--title <T>] [--importance <LEVEL>] [--scope <SCOPE>] [--frontend <NAME>] [--source-id <ID>]`
-- `atlas memory recall <QUERY> [--topic <T>] [--importance <LEVEL>] [--scope <SCOPE>] [--shared] [--limit <N>]`
+- `atlas memory recall <QUERY> [--topic <T>] [--importance <LEVEL>] [--scope <SCOPE>] [--shared] [--limit <N>] [--hybrid]`
+- `atlas memory embed [--topic <T>] [--importance <LEVEL>] [--scope <SCOPE>] [--limit <N>] [--dry-run]`
+- `atlas memory tui [--topic <T>] [--scope <SCOPE>] [--importance <LEVEL>] [--frontend <NAME>] [overview filters]`
 - `atlas memory list [--topic <T>] [--importance <LEVEL>] [--scope <SCOPE>] [--older-than <DATE>] [--newer-than <DATE>]`
 - `atlas memory delete <MEMORY_ID> [--dry-run]`
+
+`--hybrid` fuses opt-in memory embeddings with the lexical ranking using
+reciprocal-rank fusion; lexical tiers always outrank vector-only matches and
+each hit reports `vector_score` / `hybrid_score`. It fails clearly when
+`memory.embedding.enabled` is false. `atlas memory tui` is a read-only browser
+over memories, topics, feedback, memoir concepts, overview records, health
+findings, and saved artifacts.
 
 Examples:
 
