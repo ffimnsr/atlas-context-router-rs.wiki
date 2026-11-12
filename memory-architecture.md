@@ -84,8 +84,8 @@ Embeddings are opt-in and never required:
 [memory.embedding]
 enabled = true
 provider = "search"        # reuses [search.embedding]
-model = "nomic-embed-text"
-dimension = 768
+model = "all-minilm"
+dimension = 384
 
 [memory.search]
 hybrid_weight_fts = 0.7

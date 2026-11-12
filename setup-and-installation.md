@@ -182,12 +182,28 @@ Notes:
 - dry-run refactors ignore safety threshold; auto-apply path should respect it
 - `dynamic_usage_allowlist` useful for framework entrypoints parser cannot infer
 
-## Environment Variables
+## Embedding Backend
 
-### Search / Embeddings
+Embedding configuration lives in `.atlas/config.toml`; there are no embedding
+environment variables.
 
-- `ATLAS_EMBED_URL`: embedding backend base URL; required for hybrid search
-- `ATLAS_EMBED_MODEL`: embedding model name; default `nomic-embed-text`
+```toml
+[search]
+hybrid_enabled = true
+
+[search.embedding]
+url = "http://localhost:11434"
+model = "all-minilm"   # default; override with any backend-supported model
+```
+
+- `all-minilm` (all-MiniLM-L6-v2) is the default: ~23M parameters, 384
+dimensions, and fast on CPU-only hosts.
+- Override `model` when the backend exposes a different embedding model.
+- Run `atlas embed` to populate vectors for retrieval chunks. Ollama-style
+  backends auto-download a missing model first (for example `all-minilm`);
+  OpenAI-compatible backends require the model to be provisioned already.
+- Set `[search] hybrid_enabled = true` to enable hybrid retrieval by default;
+  explicit `atlas query --hybrid` and MCP `query_graph` `hybrid: true` still work.
 
 Backends supported by URL shape:
 
