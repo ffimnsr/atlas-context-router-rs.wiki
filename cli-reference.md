@@ -211,6 +211,8 @@ Flags:
 - `--max-depth <N>` default `3`
 - `--max-nodes <N>` default `200`
 - `--format <text|markdown>` default `text`
+- `--telemetry` include build telemetry in JSON output
+- `--include-ranking-evidence` keep per-item ranking evidence in JSON output
 
 Examples:
 
@@ -267,6 +269,8 @@ Flags:
 - `--tests`
 - `--imports`
 - `--neighbors`
+- `--telemetry` include build telemetry in JSON output
+- `--include-ranking-evidence` keep per-item ranking evidence in JSON output
 
 Supported `--intent` values:
 
@@ -288,9 +292,11 @@ atlas context "who calls handle_request"
 atlas context --file src/auth.rs
 atlas context --files src/auth.rs src/session.rs --intent review
 atlas --json context "AuthService"
+atlas --json context "AuthService" --telemetry
+atlas --json context "AuthService" --include-ranking-evidence
 ```
 
-More: [context-engine](context-engine)
+More: [context-engine](context-engine) · [context telemetry](context-telemetry)
 
 ## Insights
 

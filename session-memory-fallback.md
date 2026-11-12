@@ -22,8 +22,9 @@ commands; the fallback is best-effort and non-blocking.
 - Call `wake_up` at session start before substantive work. It returns a bounded
   context pack: `current_focus`, `recent_decisions`, `critical_memories`,
   `recent_feedback`, `active_memoir_concepts`, `changed_files`,
-  `graph_readiness`, and `retrieval_hints`, plus a `warnings` list. Large saved
-  artifacts are referenced by `source_id` only — never inline bodies.
+  `recent_runtime_failures`, `graph_readiness`, and `retrieval_hints`, plus a
+  `warnings` list. Large saved artifacts are referenced by `source_id` only —
+  never inline bodies.
 - If `wake_up` is unavailable in your MCP client, call `resume_session` instead.
 - Then call `search_decisions` with the task topic for prior conclusions, and
   `search_saved_context` for prior artifacts relevant to the task.
@@ -42,6 +43,14 @@ happens:
 | A tool call creates, edits, deletes, renames, or generates files | `event: "post-tool-use"` | `tool_name`, `changed_files` (repo-relative paths) |
 | Exact changed files known, originating tool payload not | `event: "file-changed"` | `changed_files` |
 | Error resolved | `event: "tool-failure"` (or `event: "error"`) | error summary; then save the fix |
+
+Hook metadata may include a deterministic `classification` object for bounded
+runtime output. It records `kind`, `severity`, `rule_id`, and matched field
+names only; raw command output is never persisted there. `resume_session`
+surfaces classified failures in `unresolved_errors`, optional classification on
+`recent_commands`, and at most five `recent_build_test_summaries`.
+`wake_up` exposes error-severity entries as bounded
+`recent_runtime_failures`.
 | Context compression is imminent or detected | `event: "pre-compact"` | call `compact_session` first |
 | Major work completed before the final response | `event: "stop"` (or `event: "session-end"`) | concise handoff summary |
 

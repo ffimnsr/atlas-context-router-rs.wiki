@@ -134,10 +134,12 @@ fill its auxiliary quota but never creates concepts during recall.
 
 `atlas wake-up` and MCP `wake_up` build one bounded pack: current focus, recent
 decisions, critical memories, recent feedback, active memoir concepts, changed
-files, graph readiness, and retrieval hints. Every list is capped by
-`[memory.wake_up]`. Large payloads are referenced by `source_id` only —
-artifacts are never inlined, and raw command history is never replayed.
-Generation failures are non-blocking for session start.
+files, recent classified runtime failures, graph readiness, and retrieval
+hints. Every list is capped by `[memory.wake_up]`. Large payloads are
+referenced by `source_id` only — artifacts are never inlined, and raw command
+history is never replayed. Runtime failures are sourced from resume
+`unresolved_errors` filtered to `severity = error`, sorted by `at` then rule id,
+and deduplicated. Generation failures are non-blocking for session start.
 
 ## Browsing and inspection
 
