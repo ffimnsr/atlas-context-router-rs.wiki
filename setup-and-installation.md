@@ -197,11 +197,15 @@ model = "all-minilm"   # default; override with any backend-supported model
 ```
 
 - `all-minilm` (all-MiniLM-L6-v2) is the default: ~23M parameters, 384
-dimensions, and fast on CPU-only hosts.
+  dimensions, and fast on CPU-only hosts.
 - Override `model` when the backend exposes a different embedding model.
-- Run `atlas embed` to populate vectors for retrieval chunks. Ollama-style
-  backends auto-download a missing model first (for example `all-minilm`);
-  OpenAI-compatible backends require the model to be provisioned already.
+- When `[search.embedding] url` is set, `atlas build` and `atlas update` generate
+  embeddings for pending chunks automatically after the graph write. Incremental
+  updates keep existing vectors when chunk text is unchanged.
+- Run `atlas embed` to backfill manually or after a full rebuild wiped vectors.
+  Ollama-style backends auto-download a missing model first (for example
+  `all-minilm`); OpenAI-compatible backends require the model to be provisioned
+  already.
 - Set `[search] hybrid_enabled = true` to enable hybrid retrieval by default;
   explicit `atlas query --hybrid` and MCP `query_graph` `hybrid: true` still work.
 

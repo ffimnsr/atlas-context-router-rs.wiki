@@ -61,6 +61,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `doctor` | Full repo health checks: git, config, DB, build, and retrieval index |
 | `db_check` | SQLite integrity plus orphan-node and dangling-edge scan |
 | `debug_graph` | Graph internals: node/edge kinds, top files, and anomalies |
+| `embed_chunks` | Generate and store embeddings for pending retrieval chunks |
 | `explain_query` | Explain how `query_graph` will tokenize and execute a request |
 | `resolve_symbol` | Resolve a symbol or QN alias to canonical `qualified_name` |
 | `analyze_architecture` | Deterministic architecture report with cycles, layers, and coupling hotspots |
