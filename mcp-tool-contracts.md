@@ -202,6 +202,27 @@ Examples:
 }
 ```
 
+## Descriptor Guidance and Annotations
+
+Every exported tool descriptor carries agent guidance in `tools/list`:
+
+- `title` and `description`
+- `annotations.readOnlyHint`, `annotations.destructiveHint`, `annotations.idempotentHint`, and
+  `annotations.openWorldHint` (all four are always present)
+- `_meta.atlas:category`
+- `_meta.atlas:resultContract` and `_meta.atlas:resultContractGuidance`
+- `_meta.atlas:usageGuidance` — when to use the tool, what to prefer first, and whether the call
+  changes Atlas state
+
+State-changing tools set `readOnlyHint=false`: `build_graph`, `update_graph`, `postprocess_graph`,
+`compact_session`, `record_session_event`, `wake_up`, `purge_saved_context`,
+`save_context_artifact`, `memory_store`, `feedback_record`, `memoir_create`,
+`memoir_add_concept`, `memoir_link`, `overview_ingest`, and `overview_refresh_plan` (when
+`apply=true`). `purge_saved_context` and `compact_session` also set `destructiveHint=true`.
+
+Every input property, including nested canonical objects such as `target`, `selector`,
+`change_source`, and `repo_scope`, must carry a non-empty `description`.
+
 ## Rejection Rules
 
 Calls fail closed when removed legacy fields appear.
