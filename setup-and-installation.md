@@ -203,9 +203,12 @@ model = "all-minilm"   # default; override with any backend-supported model
   embeddings for pending chunks automatically after the graph write. Incremental
   updates keep existing vectors when chunk text is unchanged.
 - `retrieval_chunks.embedding` (little-endian `f32` BLOB) is the source of
-  truth. A statically linked `sqlite-vec` `vec0` index accelerates unscoped KNN
-  queries; scoped queries and any index error fall back to the exact Rust
-  BLOB-scan path. The index is rebuilt lazily from the BLOB column if it drifts.
+  truth. A statically linked `sqlite-vec` `vec0` index accelerates KNN queries;
+  scoped queries resolve their exact chunk ids in SQL and pass them as a
+  `rowid IN (...)` filter, so subpath, directory, kind, language, and
+  multi-repo scopes stay on the index. Any index error falls back to the exact
+  Rust BLOB-scan path. The index is rebuilt lazily from the BLOB column if it
+  drifts.
 - Run `atlas embed` to backfill manually or after a full rebuild wiped vectors.
   Ollama-style backends auto-download a missing model first (for example
   `all-minilm`); OpenAI-compatible backends require the model to be provisioned
