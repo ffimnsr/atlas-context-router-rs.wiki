@@ -104,6 +104,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `memory_store` | ICM-A: store a memory record through the shared memory service |
 | `memory_ops` | VM1: show the bounded typed-operator history for one memory row |
 | `memory_recall` | ICM-A: recall memories with visibility rules and retrieval hints |
+| `experience_inspect` | VR4: inspect query-conditioned experience edges for one atlas:// URI |
 | `feedback_record` | ICM-C: record a correction when an analysis prediction was wrong |
 | `memoir_create` | ICM-F: create a memoir concept graph in the separate knowledge layer |
 | `memoir_add_concept` | ICM-F: add a concept to an existing memoir graph |

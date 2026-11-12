@@ -205,3 +205,36 @@ before that first stable schema.
 - no built-in LLM provider
 - no stale overview emitted as fresh
 - no path-derived identity without `CanonicalRepoPath`
+
+## Progressive disclosure levels (VR1)
+
+Overview records are read through three projections that never duplicate
+storage:
+
+| Level | Contents | Default for |
+| :--- | :--- | :--- |
+| `l0` | `title`, `summary`, `freshness` | tree listings, abstracts |
+| `l1` | L0 plus `description_preview`, `responsibilities`, `flow`, `inputs`, `outputs`, `invariants`, `gotchas` | `tree`, `file`, `symbol` URIs |
+| `l2` | L1 plus `source_id`, `canonical_file_path`, `line_start`, `line_end`, `read_hint` | `artifacts`, memory records |
+
+Budgets: `OVERVIEW_L0_MAX_CHARS = 600`, `OVERVIEW_L1_MAX_CHARS = 4000`,
+`OVERVIEW_L2_MAX_CHARS = 16000`. Truncation sets `truncated: true` and never
+drops `freshness`, so `stale` and `orphaned` records can never be mistaken for
+fresh evidence.
+
+### `atlas://` URIs
+
+```text
+atlas://repo/{repo_id}/tree/{dir}?level=l0|l1|l2
+atlas://repo/{repo_id}/file/{path}?level=l0|l1|l2
+atlas://repo/{repo_id}/symbol/{qualified_name}?level=l0|l1|l2
+atlas://memories/topic/{topic}
+atlas://memories/id/{memory_id}
+atlas://memoir/{graph}/{concept}
+atlas://artifacts/{source_id}/{chunk_index}
+```
+
+Path segments are percent-encoded; `..`, absolute paths, empty segments, and
+encoded traversal are rejected. Repo paths are canonicalized through
+`CanonicalRepoPath` before lookup. `?level` is accepted only on `tree`, `file`,
+and `symbol` URIs. CLI parity: `atlas uri read|list|grep|search`.
