@@ -698,7 +698,21 @@ Flags:
 - `--no-hooks`
 - `--no-instructions`
 
+Also writes the `.agents/skills/atlas/SKILL.md` discovery stub unless that file
+already exists, so local edits survive reinstalls (`--force` refreshes it).
+
 More: [setup-and-installation](setup-and-installation)
+
+### `atlas skills list` / `atlas skills get <NAME>`
+
+Print the agent skill guides embedded in the installed binary. `atlas install`
+points `AGENTS.md` at `core`, so guide content can change between releases
+without rewriting instruction files.
+
+```bash
+atlas skills list
+atlas skills get core
+```
 
 ### `atlas completions <SHELL>`
 

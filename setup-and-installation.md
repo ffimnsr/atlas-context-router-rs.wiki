@@ -53,6 +53,7 @@ atlas build
 `atlas install` writes only:
 
 - the managed `AGENTS.md` instruction block
+- the `.agents/skills/atlas/SKILL.md` discovery skill stub
 - git hooks (when `.git/` exists)
 - the generic `.atlas/hooks/atlas-hook` runner
 
@@ -103,6 +104,7 @@ Same repo plus different DB starts separate daemon.
 ## What `atlas install` Writes
 
 - `AGENTS.md` — managed Atlas instruction block
+- `.agents/skills/atlas/SKILL.md` — discovery skill stub pointing at `atlas skills get core`
 - `.atlas/hooks/atlas-hook` — generic hook runner
 - `.git/hooks/{pre-commit,post-commit,post-checkout,post-merge,post-rewrite}`
 
@@ -135,7 +137,9 @@ Behavior:
 ## Instruction Injection
 
 `atlas install` injects graph-first agent guidance into the generic `AGENTS.md`
-file, which many coding tools read natively.
+file, which many coding tools read natively. The managed block is deliberately a
+stable pointer: detailed guidance ships inside the binary and is served by
+`atlas skills get core`, so release updates do not rewrite `AGENTS.md`.
 
 Behavior:
 
