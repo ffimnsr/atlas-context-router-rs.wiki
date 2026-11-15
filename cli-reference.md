@@ -712,7 +712,14 @@ without rewriting instruction files.
 ```bash
 atlas skills list
 atlas skills get core
+atlas skills get core --ref workflows
+atlas skills get core --ref cli
+atlas skills get core --full
 ```
+
+`--ref` prints one reference; `--full` prints the guide plus every reference.
+The `cli` and `mcp-tools` references are generated from the installed binary and
+MCP registry, so they cannot drift from the code.
 
 ### `atlas completions <SHELL>`
 

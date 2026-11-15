@@ -139,7 +139,8 @@ Behavior:
 `atlas install` injects graph-first agent guidance into the generic `AGENTS.md`
 file, which many coding tools read natively. The managed block is deliberately a
 stable pointer: detailed guidance ships inside the binary and is served by
-`atlas skills get core`, so release updates do not rewrite `AGENTS.md`.
+`atlas skills get core`, with per-topic references behind `--ref` and the full
+set behind `--full`. Release updates therefore do not rewrite `AGENTS.md`.
 
 Behavior:
 
