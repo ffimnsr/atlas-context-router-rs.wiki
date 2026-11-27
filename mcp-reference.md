@@ -48,6 +48,7 @@ Setup details: [setup-and-installation](setup-and-installation)
 | `tool_search` | Search visible exported MCP tools by name/title/description with explicit score factors and typo-tolerant fuzzy name matching |
 | `tool_help` | Runtime manual for one visible exported MCP tool by exact name |
 | `man` | Namespace-aware manual alias for exported MCP tools |
+| `ask_graph` | Natural-language question → deterministic, token-budgeted subgraph with seeds, nodes, edges, and provenance evidence |
 | `query_graph` | Keyword search with optional `regex` SQL-UDF filter; returns compact symbol list |
 | `batch_query_graph` | Run up to 20 `query_graph` searches in one round-trip; canonical input is top-level `items` array |
 | `search_files` | File-path discovery for config, templates, SQL, Markdown, and other non-code assets |
