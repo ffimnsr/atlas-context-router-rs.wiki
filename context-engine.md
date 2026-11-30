@@ -262,3 +262,73 @@ Use `atlas context` or MCP `get_context` when:
 
 - one tool should handle symbol, file, review, or impact intent
 - ambiguity and truncation metadata matter
+
+## Context Payload Budgets
+
+Context output stays bounded in bytes and in estimated tokens. The two caps are
+independent.
+
+### Payload budgets
+
+Serialized context payloads are bounded by two independent caps:
+
+- **Byte cap** — `context.max_context_payload_bytes` (default from the
+  `mcp_cli_payload_serialization.context_payload_bytes` policy) is a transport
+  and memory safety limit. It always applies, regardless of token accounting.
+- **Token cap** — `context.max_context_tokens_estimate` (or a per-request
+  `--token-budget`, capped by the policy ceiling) limits how many tokens the
+  serialized payload counts as.
+
+Token accounting uses OpenAI-compatible `tiktoken` encodings by default,
+configured under `.atlas/config.toml`:
+
+```toml
+[context.tokenizer]
+encoding = "o200k_base"   # default; or cl100k_base / p50k_base / r50k_base
+# model = "gpt-4o"        # optional metadata + encoding inference
+# tokenizer_file = "tokenizers/custom.tiktoken"  # optional local ranks
+fallback = "heuristic"   # or "fail_closed"
+bytes_per_token = 4      # automatic fallback only
+```
+
+- **`tiktoken` mode (default)** — counts with OpenAI-compatible encodings.
+  If `encoding` is unset, `model` resolves it (for example `gpt-4o` →
+  `o200k_base`); with neither set, Atlas uses `o200k_base`. If both
+  `encoding` and `model` are set, they must resolve to the same encoding.
+  Vocabulary assets are downloaded on first use from pinned upstream HTTPS
+  URLs, verified with sha256, and cached using the upstream `sha1(url)` key
+  (`TIKTOKEN_CACHE_DIR`, then `DATA_GYM_CACHE_DIR`, then
+  `<temp>/data-gym-cache`). Warm-cache use is fully offline. For air-gapped
+  deployments, point `tokenizer_file` at a local `.tiktoken` file; relative
+  paths resolve from `.atlas/`.
+- **Heuristic fallback (automatic only)** — when the configured encoding
+  cannot load, `fallback = "heuristic"` counts `bytes / bytes_per_token` and
+  records fallback metadata. The heuristic is not a selectable provider.
+
+When the configured tokenizer cannot be loaded:
+
+- `fallback = "heuristic"` (default) counts with the byte heuristic and marks
+  the result as a fallback.
+- `fallback = "fail_closed"` fails the command before payload truncation with
+  an error naming the relevant `context.tokenizer.*` key and resolved path.
+
+Truncation metadata (`truncation.payload`) reports how tokens were counted so
+agents can tell tokenizer-backed counts from heuristic fallback:
+
+```json
+{
+  "bytes_emitted": 1234,
+  "tokens_estimated": 300,
+  "token_accounting": {
+    "provider": "tiktoken",
+    "encoding": "o200k_base",
+    "model": "gpt-4o",
+    "fallback_used": false
+  }
+}
+```
+
+`tokens_estimated` stays present for compatibility; `token_accounting`
+`provider` is `"tiktoken"` (with `encoding` and optional `model`) or
+`"heuristic"` (with `bytes_per_token`). `fallback_used`/`fallback_reason` are
+set whenever heuristic counting replaced a failed tokenizer load or count.

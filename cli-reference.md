@@ -95,6 +95,13 @@ atlas status --base origin/main
 atlas --json status
 ```
 
+`atlas status` and `atlas doctor` also report `files_scanned`,
+`files_represented`, a one-line coverage verdict, and the top unclassified
+extensions. Status also reports `built_at_commit` plus a compare hint when HEAD
+moved, per-language extractor revisions, and the number of files the next build
+will re-extract. Node-count figures use the shared structural-node predicate, so
+File/Import/Package scaffolding does not inflate community or insight totals.
+
 ### `atlas detect-changes`
 
 List changed files from working tree, staged set, or base ref.
@@ -214,6 +221,28 @@ Example:
 ```bash
 atlas explain-query "handle_request" --language rust
 ```
+
+### `atlas ask <QUESTION>`
+
+Natural-language question answered with a deterministic, token-budgeted
+subgraph. Lexical scoring plus graph traversal only: no LLM, no embeddings, no
+network.
+
+```bash
+atlas ask "how does build persist edges" --depth 2 --budget 1200
+atlas ask "where is retry handled" --mode dfs
+atlas ask "auth token refresh" --seed src/auth.rs --json
+```
+
+Exit codes are scoped to this command: `0` answer, `3` ambiguous refusal
+(question exactly matches two or more node names; candidates are listed), `4`
+no match. `query_graph` keeps its exact-symbol contract; use `ask_graph` over
+MCP for the same behavior.
+
+Set `[search] query_log_path` to opt into metadata-only JSONL records for
+`ask` and `query` calls; payload bodies are never recorded. The
+`file_synopsis` postprocess stage attaches a deterministic one-sentence synopsis
+to file nodes, surfaced in `ask` file lines and `get_context` file targets.
 
 ## Change Review and Impact
 
@@ -755,6 +784,65 @@ Debug graph structure.
 Flag:
 
 - `--limit <N>` default `20`
+
+### `atlas docs`
+
+Generate deterministic human artifacts into `.atlas/docs/`:
+
+```bash
+atlas docs report                              # .atlas/docs/ARCHITECTURE_REPORT.md
+atlas docs wiki                                # community-*.md plus index.md
+atlas docs export --format html --output graph.html
+```
+
+Report and wiki output is deterministic for a fixed graph and `--timestamp`
+override, sanitizes every label, and includes coverage, god nodes,
+cross-community connections, import cycles, and a community table with labels
+and signatures. HTML export is one self-contained `graph.html` with inline JS,
+community colors, click-to-filter, and a 5,000-node default cap that switches
+to an aggregated community view above the cap. Set `[hooks] refresh_docs = true`
+to regenerate report, wiki, and diagrams after commit/merge.
+
+### `atlas backup`
+
+Online, WAL-safe database snapshot with `PRAGMA quick_check` verification:
+
+```bash
+atlas backup                    # worldtree.db, keep 2
+atlas backup --db all --keep 2  # worldtree + context + session
+```
+
+Backup rotation, config keys, and manual restore steps:
+[Backups and Restore](backups-and-restore).
+
+### `atlas benchmark`
+
+Offline ledger comparing raw-file token estimates against bounded context
+payload token estimates. No network, model, or embedding call.
+
+```bash
+atlas benchmark
+atlas --json benchmark --limit 20
+atlas benchmark --query build_graph --query tool_get_context
+```
+
+The JSON ledger records `raw_tokens`, `context_tokens`, payload bytes, hit
+counts, wall time, and the aggregate reduction percentage, so regressions can
+be compared across commits.
+
+## Graph Evidence and Path Confidence
+
+Every edge carries a provenance label derived at read time from its existing
+`confidence` and `confidence_tier`: `extracted`, `inferred`, or `ambiguous`.
+Duplicate `(source, target, kind)` rows fold into one winner plus up to eight
+bounded `also_seen` evidence entries. `atlas status` and `list_graph_stats`
+report a `confidence_mix` with per-tier counts (`extracted` / `inferred` /
+`ambiguous`).
+
+`atlas trace --to` chooses the best-evidenced equal-length shortest route and
+prints `Path confidence: <label> (weakest hop N: <relation>, score S)`, with
+`routes_considered` and `routes_capped` in JSON output. When no path is found,
+the hint suggests `--direction both`.
 
 ## JSON Output Contract
 

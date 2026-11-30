@@ -16,6 +16,41 @@ Run without install during development:
 cargo run -p atlas-cli -- --help
 ```
 
+### Latest release
+
+Download installer from latest GitHub release assets:
+
+```bash
+curl -fsSLO https://github.com/ffimnsr/atlas-context-router-rs/releases/latest/download/install.sh
+curl -fsSLO https://github.com/ffimnsr/atlas-context-router-rs/releases/latest/download/install.sh.sha256
+
+sha256sum -c install.sh.sha256 2>/dev/null || shasum -a 256 -c install.sh.sha256
+sh install.sh
+```
+
+`install.sh.sha256` ships with each release and `install.sh` verifies
+downloaded Atlas archive checksums before install. Release archives are
+published for Linux musl, macOS x86_64, and macOS arm64. The raw `main`
+installer
+(`https://raw.githubusercontent.com/ffimnsr/atlas-context-router-rs/main/install.sh`)
+is not release-pinned; prefer release assets.
+
+### Build container image
+
+```bash
+podman build -f Containerfile -t atlas .
+# docker build -f Containerfile -t atlas . works as well
+```
+
+The default builder and runtime images in `Containerfile` are pinned to
+immutable Chainguard digests. Override them explicitly with
+`--build-arg RUST_IMAGE=...` and `--build-arg GIT_RUNTIME_IMAGE=...` when newer
+base images are needed, and refresh the pinned digests with
+`scripts/update-containerfile-images.sh` (`--dry-run` previews the resolved
+references without editing files). Atlas shells out to `git`, so the runtime
+stage uses a minimal Git-capable base image instead of a shell-free static
+runtime.
+
 ## First-Time Repo Setup
 
 Inside git repo:
@@ -149,6 +184,75 @@ Behavior:
 - skip if Atlas marker already present
 - disable with `--no-instructions`
 - `--instructions-mode replace-file` overwrites the whole file
+
+## Install Modes
+
+`--mode` selects which generic surfaces `atlas install` sets up:
+
+| Mode | Installs | Skips |
+| ---- | -------- | ----- |
+| `hook` | git hooks + generic agent hook runner | `AGENTS.md` instructions |
+| `cli` | managed `AGENTS.md` instructions | git hooks + agent hook runner |
+| `all` (default) | both surfaces | — |
+
+```bash
+atlas install --mode hook    # hooks only
+atlas install --mode cli     # instructions only
+```
+
+`atlas install --dry-run` prints every file it would create or refresh without
+touching anything.
+
+## Agent Skills
+
+The managed `AGENTS.md` block is a stable pointer, not the guide itself.
+Detailed agent guidance ships inside the installed binary, so it always matches
+your version and never rewrites `AGENTS.md`:
+
+```bash
+atlas skills get core             # Atlas-first workflow, tool map, escalation order
+atlas skills get core --ref cli   # every subcommand and flag, generated from the binary
+atlas skills get core --ref mcp-tools   # full MCP tool inventory, generated from the server
+atlas skills get core --full      # guide plus every reference
+atlas skills list                 # every guide this Atlas version serves
+```
+
+Guide content lives in `packages/atlas-cli/skill-data/`. The `cli` and
+`mcp-tools` references are rendered at request time, so they never drift from
+the binary. `atlas install` writes `.agents/skills/atlas/SKILL.md`, a thin
+discovery stub that redirects agents to `atlas skills get core`; existing stubs
+are left untouched unless you pass `--force`.
+
+## Hooks vs MCP Fallback
+
+| surface | works_with | automatic | token_cost | best_for |
+| ------- | ---------- | --------- | ---------- | -------- |
+| generic `atlas hook` runner (`.atlas/hooks/atlas-hook`) | any host that can run a command hook | yes when the host is wired to the runner | low (one background call per event) | hosts with command-hook support; hands-off continuity |
+| MCP fallback (`wake_up` + `record_session_event` + instruction block) | any MCP-capable host | no — agent follows the installed instruction block | low–medium (one tool call per trigger) | hookless hosts; universal compatibility |
+| instruction block (`AGENTS.md`) | any host that reads repository instructions | no | none | hosts without MCP or hooks |
+| CLI (`atlas hook`, `atlas session resume`, `atlas session compact`) | shell scripts and manual workflows | no | none | debugging, CI, and scripted flows |
+
+Both capture paths record the same events into the same `session.db` /
+`context.db` storage through one shared event service, so event semantics,
+redaction, lifecycle actions, graph refresh, and review refresh never drift.
+See [Session Memory Fallback](session-memory-fallback) for the hookless
+protocol.
+
+## Search Guard
+
+The installed hook runner can nudge an agent toward `atlas ask` before a broad
+`Grep` or grep/rg Bash search, or show a file's top symbols before a raw file
+read:
+
+```toml
+[hooks]
+search_guard = "nudge"   # off | nudge | strict
+```
+
+`nudge` is the default and never blocks. `strict` denies only the first
+Read/Grep of indexed, fresh code once per session and then downgrades to a
+nudge. Every guard error path fails open; hints are sanitized, capped, skipped
+for out-of-project and `.atlas/` targets, and softened when the graph is stale.
 
 ## Config File
 

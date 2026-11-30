@@ -248,6 +248,25 @@ Extra persisted concepts:
 - communities
 - retrieval chunks with optional embeddings
 
+## Storage and Continuity Model
+
+Code graph facts stay in `.atlas/worldtree.db`. Durable continuity records are
+Markdown truth files under `.atlas/`:
+
+- committed: `memories/`, `decisions/`, `feedback/`, `memoir/`, `overview/`,
+  `artifacts/`;
+- local-only: `sessions/`, `tasks/`, `experience/`.
+
+Tracking is governed by `.atlas/.gitignore`, written idempotently by
+`atlas init` and `atlas install`; the root `.gitignore` needs no `.atlas`
+rules.
+
+`session.db` and `context.db` are derived, rebuildable indexes. Recall and
+decay keep access bookkeeping in a derived index and never rewrite memory
+files. `atlas migrate markdown` exports legacy rows with round-trip
+verification, and `atlas index rebuild` regenerates artifact chunk indexes
+from `.atlas/artifacts/**`.
+
 ## Search Model
 
 Base path:

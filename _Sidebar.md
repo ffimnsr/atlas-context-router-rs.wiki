@@ -16,6 +16,8 @@
 - [Architecture and Data Model](architecture-and-data-model)
 - [Rules and Decisions](rules-and-decisions)
 - [Development and Contributing](development-and-contributing)
+- [External Languages](external-languages)
+- [Backups and Restore](backups-and-restore)
 
 ### Agent Hooks
 

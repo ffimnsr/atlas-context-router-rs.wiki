@@ -9,6 +9,8 @@ Use this wiki as split reference. Start here, then jump by task:
 - Need AI / editor integration: [mcp-reference](mcp-reference)
 - Need symbol/file/change context: [context-engine](context-engine)
 - Need impact, dead code, rename, cleanup: [analysis-and-refactoring](analysis-and-refactoring)
+- Need offloaded or extra language support: [external-languages](external-languages)
+- Need backup rotation and restore: [backups-and-restore](backups-and-restore)
 - Need architecture / schema / crates: [architecture-and-data-model](architecture-and-data-model)
 - Need design constraints and repo rules: [rules-and-decisions](rules-and-decisions)
 - Need contributor workflow: [development-and-contributing](development-and-contributing)
@@ -31,6 +33,15 @@ Supported languages in current build:
 - Python
 - JavaScript
 - TypeScript
+- JSON
+- TOML
+- HTML
+- CSS
+- C
+- Markdown
+
+PHP, C++, C#, Java, Scala, Ruby, and Bash run through runtime extractor
+profiles: [external-languages](external-languages).
 
 ## Fast Start
 
@@ -69,10 +80,14 @@ atlas serve
 
 - `.atlas/config.toml`
 - `.atlas/worldtree.db`
-- `.mcp.json` for Claude Code install
-- `.vscode/mcp.json` for GitHub Copilot install
-- `.codex/config.toml` Atlas entry for Codex install
+- `AGENTS.md` managed instruction block
+- `.agents/skills/atlas/SKILL.md` discovery skill stub
+- `.atlas/hooks/atlas-hook` generic hook runner
 - `.git/hooks/*` for installed git hooks
+
+Atlas never writes `.mcp.json`, `.vscode/mcp.json`, `.codex/config.toml`,
+`.claude/settings.json`, or other per-tool files. Register the MCP server
+yourself: [setup-and-installation](setup-and-installation).
 
 ## Quick Navigation By Goal
 

@@ -361,3 +361,36 @@ Inspect symbol usage:
   }
 }
 ```
+
+## Prompt Templates
+
+The MCP server also exposes prompt templates for external LLM clients that
+support `prompts/list` and `prompts/get`:
+
+| Prompt | Purpose |
+|------|-------------|
+| `review_change` | Guide review flow through `detect_changes`, `get_minimal_context`, `get_review_context`, `explain_change`, and `get_impact_radius` |
+| `inspect_symbol` | Guide symbol lookup through `query_graph`, `symbol_neighbors`, `get_context`, and `traverse_graph` |
+| `plan_refactor` | Guide refactor planning through context, impact, coupling, and safety checks |
+| `resume_prior_session` | Guide continuity recovery through session status, resume snapshot, and saved-context retrieval |
+
+These prompts are guidance only. Atlas still keeps graph, context, impact, and
+continuity logic in tools rather than hard-coding behavior into prompt text.
+
+Output defaults:
+
+- stable-object MCP tools return authoritative `structuredContent`; `content`
+  is display text
+- use `tool_help` for exact current input and output contracts
+- do not pass legacy format-selector arguments; JSON is implicit
+
+Resource docs surface:
+
+- `resources/read { uri: "atlas://docs/index" }` returns the Atlas docs index
+  with discovery flow plus per-tool and per-prompt docs links
+- `resources/read { uri: "atlas://tool-docs/{name}" }` returns generated
+  Markdown docs with examples and usage for one tool
+- `resources/read { uri: "atlas://prompt-docs/{name}" }` returns generated
+  Markdown docs and the default body for one prompt
+- `resources/templates/list` exposes `atlas://tool-docs/{name}`,
+  `atlas://prompt-docs/{name}`, and `atlas://docs/{file}#{heading}` templates
